@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <h2><i class="bi bi-person-plus me-2"></i>Create Account</h2>
+    <p>Register to file and track your cyber crime complaints</p>
+  </div>
+</div>
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="card p-4">
+        <h5 class="fw-bold mb-4" style="color:#0d3b8e;"><i class="bi bi-shield-lock me-2"></i>Citizen Registration</h5>
+        <form method="POST">
+          <div class="mb-3">
+            <label class="form-label">Full Name *</label>
+            <input type="text" name="name" class="form-control" placeholder="Enter your full name" required/>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Email Address *</label>
+            <input type="email" name="email" class="form-control" placeholder="your@email.com" required/>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Mobile Number</label>
+            <input type="tel" name="phone" class="form-control" placeholder="+91 XXXXX XXXXX"/>
+          </div>
+          <div class="mb-4">
+            <label class="form-label">Password *</label>
+            <input type="password" name="password" class="form-control" placeholder="Minimum 6 characters" required minlength="6"/>
+          </div>
+          <button type="submit" class="btn btn-primary w-100 fw-semibold py-2">
+            <i class="bi bi-person-check me-2"></i>Register
+          </button>
+        </form>
+        <hr/>
+        <p class="text-center mb-0" style="font-size:13px;">
+          Already have an account? <a href="{{ url_for('login') }}" style="color:#0d3b8e;font-weight:500;">Login here</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

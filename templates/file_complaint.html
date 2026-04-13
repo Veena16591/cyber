@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% block title %}File Complaint{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <h2><i class="bi bi-file-earmark-plus me-2"></i>File a Complaint</h2>
+    <p>Our AI will instantly classify your complaint and assign a priority</p>
+  </div>
+</div>
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card p-4">
+        <form method="POST" id="complaintForm" enctype="multipart/form-data">
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Incident Date *</label>
+              <input type="date" name="incident_date" class="form-control" required
+                     max="{{ now().strftime('%Y-%m-%d') if now else '' }}"/>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Upload Evidence/Screenshot *</label>
+              <input type="file" name="evidence_file" class="form-control" required accept="image/*,.pdf,.doc,.docx"
+                     title="Upload image, PDF, or document as proof"/>
+              <small class="text-muted d-block mt-1">Accepted: Images, PDF, Word Documents (Max 5MB)</small>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Describe the Incident *
+              <small class="text-muted fw-normal">(AI will analyse this text)</small>
+            </label>
+            <textarea name="description" id="descriptionText" class="form-control" rows="7" required
+                      placeholder="Describe what happened in detail — when, how it started, any suspicious links, phone numbers, amounts lost, etc. The more detail, the better our AI can classify it."></textarea>
+            <div class="d-flex justify-content-between mt-1">
+              <small class="text-muted">Minimum 50 characters recommended</small>
+              <small id="charCount" class="text-muted">0 characters</small>
+            </div>
+          </div>
+
+          <!-- AI Result Box -->
+          <div id="aiResultBox" class="ai-result-box" style="display:none;">
+            <div class="ai-title"><i class="bi bi-cpu me-2"></i>AI Analysis Result</div>
+            <div class="row g-2">
+              <div class="col-6">
+                <div style="font-size:12px;color:#6c757d;">Detected Crime Type</div>
+                <div id="aiType" class="fw-semibold" style="color:#0d3b8e;font-size:15px;">—</div>
+              </div>
+              <div class="col-6">
+                <div style="font-size:12px;color:#6c757d;">Priority</div>
+                <div id="aiPriority" class="fw-semibold" style="font-size:15px;">—</div>
+              </div>
+              <div class="col-12 mt-2">
+                <div style="font-size:12px;color:#6c757d;" class="mb-1">AI Confidence</div>
+                <div class="d-flex align-items-center gap-2">
+                  <div class="progress flex-grow-1"><div id="aiBar" class="progress-bar bg-primary" style="width:0%"></div></div>
+                  <span id="aiConf" class="fw-semibold" style="font-size:13px;min-width:36px;">0%</span>
+                </div>
+              </div>
+              <div class="col-6">
+                <div style="font-size:12px;color:#6c757d;">Sentiment</div>
+                <div id="aiSentiment" style="font-size:13px;">—</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary px-4 fw-semibold">
+              <i class="bi bi-send me-2"></i>Submit Complaint
+            </button>
+            <a href="{{ url_for('user_dashboard') }}" class="btn btn-outline-secondary px-4">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const desc = document.getElementById('descriptionText');
+const charCount = document.getElementById('charCount');
+let aiTimer = null;
+
+desc.addEventListener('input', function() {
+  charCount.textContent = this.value.length + ' characters';
+  clearTimeout(aiTimer);
+  if (this.value.length >= 20) {
+    aiTimer = setTimeout(() => classifyText(this.value), 700);
+  } else {
+    document.getElementById('aiResultBox').style.display = 'none';
+  }
+});
+
+async function classifyText(text) {
+  try {
+    const res  = await fetch('/api/classify', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({text})
+    });
+    const data = await res.json();
+    if (data.crime_type) {
+      document.getElementById('aiResultBox').style.display = 'block';
+      document.getElementById('aiType').textContent      = data.crime_type;
+      document.getElementById('aiConf').textContent      = data.confidence + '%';
+      document.getElementById('aiBar').style.width       = data.confidence + '%';
+      document.getElementById('aiSentiment').textContent = data.sentiment;
+      const p = document.getElementById('aiPriority');
+      p.textContent = data.priority;
+      p.style.color = data.priority === 'High' ? '#e63946' : data.priority === 'Medium' ? '#f4a261' : '#198754';
+    }
+  } catch(e) {}
+}
+</script>
+{% endblock %}

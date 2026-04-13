@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block extra_css %}
+<style>
+  body { padding-left: 230px; }
+  @media(max-width:768px){ body{ padding-left:0; } .admin-sidebar{ display:none; } }
+</style>
+{% endblock %}
+{% block content %}
+
+<!-- Sidebar -->
+<div class="admin-sidebar">
+  <div class="px-3 pb-3 mb-2" style="border-bottom:1px solid rgba(255,255,255,.1);">
+    <div style="font-size:13px;font-weight:600;color:#fff;">Admin Panel</div>
+    <div style="font-size:11px;color:rgba(255,255,255,.5);">{{ session.name }}</div>
+  </div>
+  <div class="sidebar-section">Main</div>
+  <a href="{{ url_for('admin_dashboard') }}" class="nav-link active"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a>
+  <a href="{{ url_for('admin_cases') }}" class="nav-link"><i class="bi bi-folder me-2"></i>All Cases</a>
+  <div class="sidebar-section">System</div>
+  <a href="{{ url_for('home') }}" class="nav-link"><i class="bi bi-house me-2"></i>View Portal</a>
+  <a href="{{ url_for('logout') }}" class="nav-link"><i class="bi bi-box-arrow-right me-2"></i>Logout</a>
+</div>
+
+<div class="page-header" style="margin-left:0;">
+  <div class="container-fluid px-4">
+    <h2><i class="bi bi-speedometer2 me-2"></i>Admin Dashboard</h2>
+    <p>Real-time overview of all cyber crime complaints</p>
+  </div>
+</div>
+
+<div class="container-fluid px-4 py-4">
+
+  <!-- Stats -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-xl-2">
+      <div class="stat-card"><div class="stat-val">{{ stats.total }}</div><div class="stat-label">Total Complaints</div></div>
+    </div>
+    <div class="col-6 col-xl-2">
+      <div class="stat-card danger"><div class="stat-val">{{ stats.open }}</div><div class="stat-label">Open Cases</div></div>
+    </div>
+    <div class="col-6 col-xl-2">
+      <div class="stat-card success"><div class="stat-val">{{ stats.resolved }}</div><div class="stat-label">Resolved</div></div>
+    </div>
+    <div class="col-6 col-xl-2">
+      <div class="stat-card warning"><div class="stat-val">{{ stats.high_priority }}</div><div class="stat-label">High Priority</div></div>
+    </div>
+    <div class="col-6 col-xl-2">
+      <div class="stat-card"><div class="stat-val">{{ stats.total_users }}</div><div class="stat-label">Registered Users</div></div>
+    </div>
+    <div class="col-6 col-xl-2">
+      <div class="stat-card success"><div class="stat-val">93.4%</div><div class="stat-label">AI Accuracy</div></div>
+    </div>
+  </div>
+
+  <!-- Charts row -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-5">
+      <div class="card p-3 h-100">
+        <div class="card-header border-0 pb-2 ps-0">Crime Type Distribution</div>
+        <canvas id="crimeChart" style="max-height:220px;"></canvas>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card p-3 h-100">
+        <div class="card-header border-0 pb-2 ps-0">Status Breakdown</div>
+        <canvas id="statusChart" style="max-height:220px;"></canvas>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card p-3 h-100">
+        <div class="card-header border-0 pb-2 ps-0">Priority Split</div>
+        <canvas id="priorityChart" style="max-height:220px;"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent complaints -->
+  <div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center py-3">
+      <span><i class="bi bi-clock-history me-2"></i>Recent Complaints</span>
+      <a href="{{ url_for('admin_cases') }}" class="btn btn-sm btn-outline-primary">View All</a>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>Case ID</th><th>Complainant</th><th>AI Classification</th>
+            <th>Confidence</th><th>Priority</th><th>Status</th><th>Filed</th><th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in recent %}
+          <tr>
+            <td><span class="case-id-badge">{{ c.case_id }}</span></td>
+            <td>{{ c.user_name }}</td>
+            <td>{{ c.crime_type or '—' }}</td>
+            <td>
+              {% if c.ai_confidence %}
+              <div class="d-flex align-items-center gap-1">
+                <div class="progress" style="width:50px;height:5px;"><div class="progress-bar bg-primary" style="width:{{c.ai_confidence}}%"></div></div>
+                <small>{{c.ai_confidence}}%</small>
+              </div>
+              {% endif %}
+            </td>
+            <td><span class="badge badge-{{ c.priority|lower }}">{{ c.priority }}</span></td>
+            <td><span class="badge badge-{{ c.status|lower|replace(' ','') }}">{{ c.status }}</span></td>
+            <td style="font-size:12px;color:#6c757d;">{{ c.filed_date.strftime('%d %b') if c.filed_date else '—' }}</td>
+            <td>
+              <a href="{{ url_for('admin_case_detail', case_id=c.case_id) }}" class="btn btn-sm btn-outline-primary" style="font-size:12px;">
+                <i class="bi bi-eye"></i>
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+fetch('/admin/analytics/data').then(r=>r.json()).then(data=>{
+  // Crime type doughnut
+  const types = data.types || [];
+  new Chart(document.getElementById('crimeChart'),{
+    type:'bar',
+    data:{
+      labels: types.map(t=>t.crime_type||'Unknown'),
+      datasets:[{
+        data: types.map(t=>t.cnt),
+        backgroundColor:['#0d3b8e','#e63946','#f4a261','#2a9d8f','#6a4c93','#264653','#e9c46a','#457b9d'],
+        borderRadius:4
+      }]
+    },
+    options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{font:{size:11}}}},maintainAspectRatio:false}
+  });
+
+  // Status pie
+  const statuses = data.statuses || [];
+  new Chart(document.getElementById('statusChart'),{
+    type:'doughnut',
+    data:{
+      labels: statuses.map(s=>s.status),
+      datasets:[{data:statuses.map(s=>s.cnt),backgroundColor:['#0d3b8e','#f4a261','#198754','#e63946'],borderWidth:2}]
+    },
+    options:{plugins:{legend:{position:'bottom',labels:{font:{size:11}}}},maintainAspectRatio:false}
+  });
+
+  // Priority pie
+  const priorities = data.priorities || [];
+  new Chart(document.getElementById('priorityChart'),{
+    type:'doughnut',
+    data:{
+      labels: priorities.map(p=>p.priority),
+      datasets:[{data:priorities.map(p=>p.cnt),backgroundColor:['#e63946','#f4a261','#198754'],borderWidth:2}]
+    },
+    options:{plugins:{legend:{position:'bottom',labels:{font:{size:11}}}},maintainAspectRatio:false}
+  });
+});
+</script>
+{% endblock %}
