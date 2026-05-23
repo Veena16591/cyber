@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}Admin Registration | CyberShield{% endblock %}
+{% block content %}
+<div class="page-header" style="background:linear-gradient(135deg,#1a1a2e,#16213e);">
+  <div class="container">
+    <h2><i class="bi bi-shield-lock me-2"></i>Admin Registration</h2>
+    <p>Create a new officer account</p>
+  </div>
+</div>
+
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-5">
+      <div class="card p-4" style="border-top:4px solid #0d3b8e;">
+        <h5 class="fw-bold mb-1" style="color:#1a1a2e;">
+          <i class="bi bi-person-plus me-2"></i>Register as Officer
+        </h5>
+        <p class="text-muted mb-4" style="font-size:12px;">Create your official account</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+            <div class="alert alert-{{ 'danger' if category == 'error' else 'success' }} alert-dismissible fade show" role="alert">
+              {{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <form method="POST">
+          <div class="mb-3">
+            <label class="form-label">Full Name</label>
+            <input type="text" name="name" class="form-control" placeholder="Officer Name" required/>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Official Email</label>
+            <input type="email" name="email" class="form-control" placeholder="officer@cybercrime.gov" required/>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Password</label>
+            <input type="password" name="password" class="form-control" placeholder="Min 8 characters" required/>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Confirm Password</label>
+            <input type="password" name="confirm_password" class="form-control" placeholder="Confirm password" required/>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label">Admin Registration Key</label>
+            <input type="password" name="admin_key" class="form-control" placeholder="Enter admin key" required/>
+            <small class="text-muted">Contact admin for registration key</small>
+          </div>
+
+          <button type="submit" class="btn w-100 fw-semibold py-2" style="background:#1a1a2e;color:#fff;">
+            <i class="bi bi-shield-check me-2"></i>Create Account
+          </button>
+        </form>
+
+        <hr/>
+        <p class="text-center mb-0" style="font-size:12px;color:#6c757d;">
+          Already have an account? 
+          <a href="{{ url_for('admin_login') }}" style="color:#0d3b8e;text-decoration:none;">Login here</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

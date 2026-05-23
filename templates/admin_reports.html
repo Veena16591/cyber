@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block title %}Reports | CyberShield{% endblock %}
+{% block content %}
+<style>
+.page-header { background: #1a237e; color: white; padding: 20px 30px;
+  border-radius: 10px; margin-bottom: 24px; }
+.page-header h2 { font-size: 20px; margin: 0; }
+.section-title { font-size: 16px; font-weight: bold; color: #1a237e;
+  margin: 28px 0 12px; border-left: 4px solid #1a237e; padding-left: 10px; }
+.section-title.red { color: #b71c1c; border-color: #b71c1c; }
+.btn-all { display: inline-block; margin-bottom: 12px; padding: 9px 20px;
+  border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: bold; color: white; }
+.btn-all.blue { background: #1a237e; }
+.btn-all.red  { background: #b71c1c; }
+table { width: 100%; border-collapse: collapse; background: white;
+  border-radius: 10px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+thead.blue { background: #1a237e; color: white; }
+thead.red  { background: #b71c1c; color: white; }
+th, td { padding: 11px 14px; font-size: 13px; text-align: left; }
+tr:nth-child(even) { background: #e8eaf6; }
+.badge { padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: bold; }
+.Active,.Open,.Pending   { background: #fff9c4; color: #f57f17; }
+.Arrested,.Resolved      { background: #c8e6c9; color: #1b5e20; }
+.Absconding,.Rejected    { background: #ffcdd2; color: #b71c1c; }
+img.thumb { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+.btn-pdf { padding: 5px 12px; border-radius: 4px; text-decoration: none;
+  font-size: 11px; font-weight: bold; color: white; }
+.btn-pdf.blue { background: #1a237e; }
+.btn-pdf.red  { background: #b71c1c; }
+</style>
+
+<div class="page-header">
+  <div class="d-flex align-items-center gap-3">
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-light btn-sm"><i class="bi bi-arrow-left me-1"></i>Back</a>
+    <h2 class="mb-0">📋 PDF Reports</h2>
+  </div>
+</div>
+
+<!-- Criminals -->
+<div class="section-title">🔴 Criminal Records</div>
+<a href="{{ '#' }}" class="btn-all blue">⬇ Download All Criminals PDF</a>
+<table>
+  <thead class="blue">
+    <tr><th>Photo</th><th>#</th><th>Name</th><th>Phone</th>
+        <th>Crime Type</th><th>Status</th><th>Gender</th><th>PDF</th></tr>
+  </thead>
+  <tbody>
+    {% for c in criminals %}
+    <tr>
+      <td>{% if c.photo_filename %}<img src="{{ url_for('serve_criminal_photo', filename=c.photo_filename) }}" class="thumb">{% else %}👤{% endif %}</td>
+      <td>{{ loop.index }}</td>
+      <td><b>{{ c.name }}</b></td>
+      <td>{{ c.phone_number }}</td>
+      <td>{{ c.crime_type }}</td>
+      <td><span class="badge {{ c.status }}">{{ c.status }}</span></td>
+      <td>{{ c.gender }}</td>
+      <td><a href="{{ '#' }}" class="btn-pdf blue">📄 PDF</a></td>
+    </tr>
+    {% else %}
+    <tr><td colspan="8" style="text-align:center;padding:20px;color:#888;">No criminals found.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<!-- Complaints -->
+<div class="section-title red">🔵 Complaint Records</div>
+<a href="{{ '#' }}" class="btn-all red">⬇ Download All Complaints PDF</a>
+<table>
+  <thead class="red">
+    <tr><th>#</th><th>Case ID</th><th>Complainant</th><th>Crime Type</th>
+        <th>Status</th><th>Priority</th><th>Date Filed</th><th>PDF</th></tr>
+  </thead>
+  <tbody>
+    {% for c in complaints %}
+    <tr>
+      <td>{{ loop.index }}</td>
+      <td><b>{{ c.case_id }}</b></td>
+      <td>{{ c.complainant.name if c.complainant else 'N/A' }}</td>
+      <td>{{ c.crime_type }}</td>
+      <td><span class="badge {{ c.status.split(' ')[0] }}">{{ c.status }}</span></td>
+      <td>{{ c.priority }}</td>
+      <td>{{ c.filed_date.strftime('%d %b %Y') if c.filed_date else '' }}</td>
+      <td><a href="{{ '#' }}" class="btn-pdf red">📄 PDF</a></td>
+    </tr>
+    {% else %}
+    <tr><td colspan="8" style="text-align:center;padding:20px;color:#888;">No complaints found.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

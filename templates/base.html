@@ -2,162 +2,294 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <title>{% block title %}CyberShield{% endblock %} — Cyber Crime Reporting Portal</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"/>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css"/>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}Cyber Crime Portal{% endblock %}</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet"/>
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <!-- AOS Animation Library -->
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
   <style>
     :root {
-      --primary:   #0d3b8e;
-      --secondary: #1a5fb4;
-      --accent:    #e63946;
-      --light-bg:  #f4f6fb;
-      --success:   #198754;
+      --primary: #0d3b8e;
+      --accent: #1a6ed8;
+      --alert: #e63946;
+      --bg: #f4f7fc;
     }
-    body { font-family: 'Inter', sans-serif; background: var(--light-bg); color: #1a1a2e; }
 
-    /* ── Topbar ── */
-    .gov-topbar { background: var(--primary); color: #fff; padding: 6px 0; font-size: 12px; }
-    .gov-topbar a { color: #aac4ff; text-decoration: none; }
+    /* ── Global Font Override ── */
+    body { font-family: 'Poppins', sans-serif; background: var(--bg); color: #1a1a2e; }
 
-    /* ── Navbar ── */
-    .main-navbar { background: #fff; border-bottom: 3px solid var(--accent); box-shadow: 0 2px 8px rgba(0,0,0,.07); }
-    .main-navbar .navbar-brand img { height: 44px; }
-    .main-navbar .nav-link { color: #1a1a2e !important; font-weight: 500; font-size: 14px; padding: 8px 14px !important; }
-    .main-navbar .nav-link:hover, .main-navbar .nav-link.active { color: var(--primary) !important; }
-    .btn-file-complaint { background: var(--accent); color: #fff !important; border-radius: 6px; padding: 8px 18px !important; }
-    .btn-file-complaint:hover { background: #c1121f; }
+    /* ── Government Announcement Bar ── */
+    .announcement-bar {
+      background: #060b1a;
+      color: #94a3b8;
+      font-family: 'Inter', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 1.5px;
+      padding: 6px 0;
+      text-align: center;
+      font-weight: 600;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+      text-transform: uppercase;
+    }
+    .pulse-dot {
+      width: 6px;
+      height: 6px;
+      background: #10b981;
+      border-radius: 50%;
+      display: inline-block;
+      box-shadow: 0 0 0 rgba(16, 185, 129, 0.4);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+      70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+    .secure-text { color: #10b981; }
 
-    /* ── Page header ── */
-    .page-header { background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); color: #fff; padding: 28px 0; }
-    .page-header h2 { font-weight: 700; font-size: 1.5rem; margin: 0; }
-    .page-header p  { margin: 4px 0 0; opacity: .85; font-size: 14px; }
-    .breadcrumb-item.active { color: rgba(255,255,255,.7); }
-    .breadcrumb-item a { color: rgba(255,255,255,.85); text-decoration: none; }
-    .breadcrumb-item+.breadcrumb-item::before { color: rgba(255,255,255,.5); }
+    /* ── Professional Government Navbar ── */
+    .navbar { 
+      background: #060b1a !important; 
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2); 
+      padding: 0.6rem 0;
+    }
+    .navbar-brand { 
+      font-weight: 700; 
+      font-size: 1.4rem; 
+      color: #ffffff !important; 
+    }
+    .navbar-brand i { color: #00b4ff; margin-right: 8px; font-size: 1.5rem; vertical-align: middle; }
+    
+    .navbar .nav-link { 
+      color: rgba(255,255,255,0.8) !important; 
+      font-size: 0.95rem; 
+      font-weight: 500;
+      margin: 0 8px;
+      transition: color 0.2s;
+    }
+    .navbar .nav-link:hover, .navbar .nav-link.active { color: #00b4ff !important; }
+    
+    /* Sleek CTA Button in Navbar */
+    .nav-cta-btn {
+      background: #1a6ed8;
+      border: none;
+      padding: 8px 20px;
+      border-radius: 4px;
+      color: #ffffff !important;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: background 0.2s;
+      margin-left: 10px;
+    }
+    .nav-cta-btn:hover {
+      background: #0d3b8e;
+      color: #ffffff !important;
+    }
 
-    /* ── Stat cards ── */
-    .stat-card { background: #fff; border-radius: 10px; padding: 20px 22px; border-left: 4px solid var(--primary); box-shadow: 0 2px 8px rgba(0,0,0,.06); }
-    .stat-card .stat-val  { font-size: 2rem; font-weight: 700; color: var(--primary); line-height: 1; }
-    .stat-card .stat-label{ font-size: 13px; color: #6c757d; margin-top: 4px; }
-    .stat-card.danger  { border-left-color: var(--accent); }    .stat-card.danger  .stat-val { color: var(--accent); }
-    .stat-card.success { border-left-color: var(--success); }   .stat-card.success .stat-val { color: var(--success); }
-    .stat-card.warning { border-left-color: #f4a261; }          .stat-card.warning .stat-val { color: #e76f00; }
+    /* Outline Button */
+    .nav-outline-btn {
+      border: 1px solid rgba(255,255,255,0.3);
+      color: rgba(255,255,255,0.8) !important;
+      padding: 7px 16px;
+      border-radius: 4px;
+      font-weight: 500;
+      font-size: 0.9rem;
+      margin-left: 10px;
+      transition: all 0.2s;
+    }
+    .nav-outline-btn:hover {
+      background: rgba(255,255,255,0.1);
+      color: #ffffff !important;
+    }
 
-    /* ── Tables ── */
-    .table th { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; background: var(--primary); color: #fff; border: none; }
-    .table td { font-size: 13px; vertical-align: middle; }
-    .table-hover tbody tr:hover { background: rgba(13,59,142,.04); }
-
-    /* ── Badges ── */
-    .badge-high   { background: #fee2e2; color: #7f1d1d; }
-    .badge-medium { background: #fef3c7; color: #78350f; }
-    .badge-low    { background: #d1fae5; color: #064e3b; }
-    .badge-open   { background: #dbeafe; color: #1e3a5f; }
-    .badge-review { background: #fef3c7; color: #78350f; }
-    .badge-resolved { background: #d1fae5; color: #064e3b; }
-    .badge-rejected { background: #fee2e2; color: #7f1d1d; }
+    /* ── Page header banner ── */
+    .page-header {
+      background: linear-gradient(135deg, var(--primary) 0%, #1565c0 100%);
+      color: #fff;
+      padding: 1.75rem 0;
+      margin-bottom: 0;
+    }
+    .page-header h2 { font-size: 1.4rem; font-weight: 700; margin: 0; }
+    .page-header p  { font-size: .88rem; opacity: .85; margin: .3rem 0 0; }
 
     /* ── Cards ── */
-    .card { border: 1px solid #e8ecf4; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,.05); }
-    .card-header { background: #fff; border-bottom: 1px solid #e8ecf4; font-weight: 600; font-size: 15px; }
+    .card { 
+      border: none; 
+      border-radius: 12px; 
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08); 
+      background: #fff; 
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card-header { background: #fff; border-bottom: 1px solid #e9ecef; font-weight: 600; font-size: .92rem; border-radius: 12px 12px 0 0 !important; }
 
-    /* ── Sidebar admin ── */
-    .admin-sidebar { background: var(--primary); min-height: calc(100vh - 120px); width: 230px; position: fixed; top: 120px; left: 0; padding: 20px 0; z-index: 100; }
-    .admin-sidebar .nav-link { color: rgba(255,255,255,.75) !important; padding: 10px 20px !important; font-size: 14px; border-left: 3px solid transparent; }
-    .admin-sidebar .nav-link:hover, .admin-sidebar .nav-link.active { color: #fff !important; background: rgba(255,255,255,.1); border-left-color: var(--accent); }
-    .admin-sidebar .nav-link i { width: 20px; }
-    .admin-content { margin-left: 230px; padding: 24px; }
-    .sidebar-section { font-size: 10px; font-weight: 700; letter-spacing: .1em; color: rgba(255,255,255,.4); padding: 14px 20px 4px; text-transform: uppercase; }
+    /* ── Stat cards ── */
+    .stat-card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 1.25rem 1.5rem;
+      box-shadow: 0 4px 20px rgba(0,0,0,.08);
+      text-align: center;
+    }
+    .stat-card .stat-val  { font-size: 2rem; font-weight: 700; color: var(--primary); }
+    .stat-card .stat-label{ font-size: .75rem; color: #6c757d; text-transform: uppercase; letter-spacing: .05em; margin-top: .25rem; }
+    .stat-card.danger  .stat-val { color: var(--alert); }
+    .stat-card.warning .stat-val { color: #f59e0b; }
+    .stat-card.success .stat-val { color: #198754; }
 
-    /* ── AI box ── */
-    .ai-result-box { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 16px; margin-top: 12px; }
-    .ai-result-box .ai-title { color: var(--primary); font-weight: 600; font-size: 14px; margin-bottom: 10px; }
-    .progress { height: 8px; border-radius: 4px; }
+    /* ── Badges ── */
+    .badge-open, .badge-pending { background: #fff3e0; color: #e65100; border: 1px solid #ffcc80; font-size: .75rem; }
+    .badge-inreview, .badge-underreview, .badge-review { background: #e3f2fd; color: #1565c0; border: 1px solid #90caf9; font-size: .75rem; }
+    .badge-resolved { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7; font-size: .75rem; }
+    .badge-rejected { background: #fce4ec; color: #c62828; border: 1px solid #ef9a9a; font-size: .75rem; }
+    .badge-high   { background: #ffebee; color: #c62828; border: 1px solid #ef9a9a; font-size: .75rem; }
+    .badge-medium { background: #fff8e1; color: #f57f17; border: 1px solid #ffe082; font-size: .75rem; }
+    .badge-low    { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7; font-size: .75rem; }
 
-    /* ── Timeline ── */
-    .timeline { position: relative; padding-left: 28px; }
-    .timeline::before { content:''; position:absolute; left:9px; top:0; bottom:0; width:2px; background:#e8ecf4; }
-    .tl-item { position: relative; margin-bottom: 18px; }
-    .tl-dot { width:18px; height:18px; border-radius:50%; background:var(--primary); position:absolute; left:-28px; top:3px; border:3px solid #fff; box-shadow:0 0 0 2px var(--primary); }
-    .tl-dot.inactive { background:#adb5bd; box-shadow:0 0 0 2px #adb5bd; }
-    .tl-text { font-size:13px; font-weight:500; }
-    .tl-time { font-size:11px; color:#6c757d; margin-top:2px; }
+    /* ── Tables ── */
+    .table thead th { background: #f8f9fa; font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; color: #6c757d; border-bottom: 2px solid #dee2e6; }
+    .table tbody td { font-size: .88rem; vertical-align: middle; }
+    .table-hover tbody tr:hover { background: #f0f4ff; }
+
+    /* ── Case ID badge ── */
+    .case-id-badge { font-family: monospace; font-size: .8rem; background: #e3f2fd; color: #1565c0; padding: .2rem .55rem; border-radius: 6px; }
+
+    /* ── Forms ── */
+    .form-control, .form-select {
+      border-radius: 8px;
+      border: 1px solid #ced4da;
+      font-size: .9rem;
+    }
+    .form-control:focus, .form-select:focus { border-color: var(--primary); box-shadow: 0 0 0 .2rem rgba(13,59,142,.15); }
+    .form-label { font-size: .85rem; font-weight: 500; color: #495057; }
+
+    /* ── Buttons ── */
+    .btn-primary { background: var(--primary); border-color: var(--primary); }
+    .btn-primary:hover { background: #0a2d6e; border-color: #0a2d6e; }
+    .btn-outline-primary { color: var(--primary); border-color: var(--primary); }
+    .btn-outline-primary:hover { background: var(--primary); color: #fff; }
+    
+    .btn-pill { 
+      border-radius: 50rem !important; 
+      transition: transform 0.2s ease, box-shadow 0.2s ease; 
+    }
+    .btn-pill:hover { 
+      transform: translateY(-2px); 
+      box-shadow: 0 4px 15px rgba(0,0,0,0.15); 
+    }
+
+    /* ── Admin Sidebar ── */
+    .admin-sidebar {
+      position: fixed;
+      top: 56px;
+      left: 0;
+      bottom: 0;
+      width: 220px;
+      background: #1a1a2e;
+      padding: 1rem 0;
+      overflow-y: auto;
+      z-index: 100;
+    }
+    .admin-sidebar .nav-link {
+      color: rgba(255,255,255,.75);
+      font-size: .875rem;
+      padding: .55rem 1.25rem;
+      border-radius: 0;
+      display: flex;
+      align-items: center;
+    }
+    .admin-sidebar .nav-link:hover, .admin-sidebar .nav-link.active {
+      color: #fff;
+      background: rgba(255,255,255,.1);
+    }
+    .admin-sidebar .sidebar-section {
+      font-size: .7rem;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: rgba(255,255,255,.35);
+      padding: .75rem 1.25rem .3rem;
+      font-weight: 600;
+    }
 
     /* ── Footer ── */
-    footer { background: var(--primary); color: rgba(255,255,255,.7); padding: 20px 0; font-size: 13px; margin-top: 40px; }
-    footer a { color: rgba(255,255,255,.7); text-decoration: none; }
+    footer { background: #1a1a2e; color: rgba(255,255,255,.6); padding: 3rem 0 1.5rem 0; font-size: .85rem; }
+    footer h5 { color: #fff; font-size: 1.1rem; font-weight: 600; margin-bottom: 1.2rem; }
+    footer ul { list-style: none; padding: 0; }
+    footer ul li { margin-bottom: 0.5rem; }
+    footer a { color: rgba(255,255,255,.6); text-decoration: none; transition: color 0.2s; }
+    footer a:hover { color: #fff; text-decoration: underline; }
+    .social-icons a { color: rgba(255,255,255,.6); font-size: 1.2rem; margin-right: 0.8rem; transition: color 0.2s; }
+    .social-icons a:hover { color: #fff; }
 
-    /* ── Misc ── */
-    .case-id-badge { font-family: monospace; font-weight: 600; font-size: 13px; background: #e8ecf4; color: #1a1a2e; padding: 3px 8px; border-radius: 5px; }
-    .form-label { font-size: 13px; font-weight: 500; color: #374151; }
-    .form-control, .form-select { font-size: 14px; }
-    .btn-primary { background: var(--primary); border-color: var(--primary); }
-    .btn-primary:hover { background: #092d6e; border-color: #092d6e; }
+    /* ── Flash messages ── */
+    .flash-messages { 
+      position: absolute; 
+      top: 110px; /* Below navbar */
+      left: 0; 
+      right: 0; 
+      z-index: 2000; 
+      pointer-events: none; 
+    }
+    .flash-messages .alert { 
+      pointer-events: auto; 
+      max-width: 600px; 
+      margin: 0 auto 10px; 
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2) !important;
+      border: 1px solid rgba(255,255,255,0.1);
+      backdrop-filter: blur(10px);
+    }
   </style>
+
+  {% block extra_style %}{% endblock %}
   {% block extra_css %}{% endblock %}
 </head>
 <body>
 
-<!-- Government topbar -->
-<div class="gov-topbar">
-  <div class="container d-flex justify-content-between align-items-center">
-    <span><i class="bi bi-shield-fill-check me-1"></i> Ministry of Home Affairs — Cyber Crime Division</span>
-    <span>
-      {% if session.get('loggedin') %}
-        <i class="bi bi-person-circle me-1"></i>{{ session.name }}
-        <a href="{{ url_for('logout') }}" class="ms-3"><i class="bi bi-box-arrow-right"></i> Logout</a>
-      {% else %}
-        <a href="{{ url_for('login') }}"><i class="bi bi-person"></i> Login</a>
-        <span class="mx-2">|</span>
-        <a href="{{ url_for('register') }}">Register</a>
-      {% endif %}
-    </span>
-  </div>
+<!-- Announcement Bar -->
+<div class="announcement-bar">
+  <span><span class="pulse-dot me-2"></span> <span class="secure-text">[SECURE CONNECTION ESTABLISHED]</span></span>
+  <span class="opacity-50">|</span>
+  <span><i class="bi bi-shield-check me-1"></i> NATIONAL CYBER CRIME REPORTING PORTAL</span>
 </div>
 
 <!-- Navbar -->
-<nav class="navbar navbar-expand-lg main-navbar sticky-top">
-  <div class="container">
-    <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('home') }}">
-      <div style="background:var(--primary);width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;">
-        <i class="bi bi-shield-shaded text-white" style="font-size:20px;"></i>
-      </div>
-      <div>
-        <div style="font-weight:700;font-size:16px;color:var(--primary);line-height:1.1;">CyberShield</div>
-        <div style="font-size:10px;color:#6c757d;letter-spacing:.05em;">NATIONAL CYBER CRIME PORTAL</div>
-      </div>
+<nav class="navbar navbar-expand-lg sticky-top">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand" href="/">
+      <i class="bi bi-shield-shaded"></i> CyberShield
     </a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
-      <span class="navbar-toggler-icon"></span>
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <i class="bi bi-list text-white" style="font-size: 1.5rem;"></i>
     </button>
     <div class="collapse navbar-collapse" id="navMenu">
-      <ul class="navbar-nav me-auto ms-4">
-        <li class="nav-item"><a class="nav-link" href="{{ url_for('home') }}"><i class="bi bi-house me-1"></i>Home</a></li>
-        <li class="nav-item"><a class="nav-link" href="{{ url_for('about') }}"><i class="bi bi-info-circle me-1"></i>About Us</a></li>
-        <li class="nav-item"><a class="nav-link" href="{{ url_for('contact') }}"><i class="bi bi-telephone me-1"></i>Contact</a></li>
-        <li class="nav-item"><a class="nav-link" href="{{ url_for('track') }}"><i class="bi bi-search me-1"></i>Track Complaint</a></li>
-        {% if session.get('loggedin') and session.get('role') == 'user' %}
-        <li class="nav-item"><a class="nav-link" href="{{ url_for('user_dashboard') }}"><i class="bi bi-grid me-1"></i>My Dashboard</a></li>
-        {% endif %}
-        {% if session.get('loggedin') and session.get('role') == 'admin' %}
-        <li class="nav-item"><a class="nav-link" href="{{ url_for('admin_dashboard') }}"><i class="bi bi-speedometer2 me-1"></i>Admin Panel</a></li>
-        {% endif %}
+      <ul class="navbar-nav mx-auto mb-2 mb-lg-0 align-items-center">
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('index') }}">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('track') }}">Track Status</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('about') }}">Intelligence</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('contact') }}">Support</a></li>
       </ul>
-      <ul class="navbar-nav">
-        {% if session.get('loggedin') and session.get('role') == 'user' %}
-        <li class="nav-item">
-          <a class="nav-link btn-file-complaint ms-2" href="{{ url_for('file_complaint') }}">
-            <i class="bi bi-plus-circle me-1"></i>File Complaint
-          </a>
-        </li>
-        {% elif not session.get('loggedin') %}
-        <li class="nav-item">
-          <a class="nav-link btn-file-complaint ms-2" href="{{ url_for('register') }}">
-            <i class="bi bi-plus-circle me-1"></i>File Complaint
-          </a>
-        </li>
+      <ul class="navbar-nav ms-auto gap-2 align-items-center">
+        {% if current_user.is_authenticated %}
+          {% if current_user.__class__.__name__ == 'Admin' %}
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('admin_dashboard') }}"><i class="bi bi-cpu me-1"></i> Command Center</a></li>
+            <li class="nav-item"><a class="nav-outline-btn text-decoration-none" href="{{ url_for('admin_logout') }}">Disconnect</a></li>
+          {% else %}
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('user_dashboard') }}"><i class="bi bi-grid-1x2 me-1"></i> Dashboard</a></li>
+            <li class="nav-item"><a class="nav-cta-btn text-decoration-none" href="{{ url_for('file_complaint') }}">Report Incident</a></li>
+          {% endif %}
+        {% else %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('login') }}">Access Portal</a></li>
+          <li class="nav-item"><a class="nav-cta-btn text-decoration-none" href="{{ url_for('file_complaint') }}">Report Incident</a></li>
         {% endif %}
       </ul>
     </div>
@@ -167,28 +299,76 @@
 <!-- Flash Messages -->
 {% with messages = get_flashed_messages(with_categories=true) %}
   {% if messages %}
-  <div class="container mt-3">
-    {% for cat, msg in messages %}
-    <div class="alert alert-{{ cat }} alert-dismissible fade show" role="alert">
-      <i class="bi bi-{% if cat == 'success' %}check-circle{% elif cat == 'danger' %}exclamation-circle{% else %}info-circle{% endif %} me-2"></i>
-      {{ msg }}
-      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    <div class="flash-messages">
+      <div class="container">
+        {% for cat, msg in messages %}
+          {% set alert_class = cat %}
+          {% if cat == 'error' %}{% set alert_class = 'danger' %}{% endif %}
+          {% if cat == 'message' %}{% set alert_class = 'info' %}{% endif %}
+          <div class="alert alert-{{ alert_class }} alert-dismissible fade show shadow-sm" role="alert" style="border-radius: 12px; font-weight: 500;">
+            {% if alert_class == 'danger' %}<i class="bi bi-exclamation-triangle-fill me-2"></i>{% endif %}
+            {% if alert_class == 'warning' %}<i class="bi bi-exclamation-circle-fill me-2"></i>{% endif %}
+            {% if alert_class == 'success' %}<i class="bi bi-check-circle-fill me-2"></i>{% endif %}
+            {% if alert_class == 'info' %}<i class="bi bi-info-circle-fill me-2"></i>{% endif %}
+            {{ msg }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      </div>
     </div>
-    {% endfor %}
-  </div>
   {% endif %}
-{% endwith %}
+{% endwith %}{% block content %}{% endblock %}
 
-{% block content %}{% endblock %}
-
-<footer>
-  <div class="container text-center">
-    <p class="mb-1">© 2025 CyberShield — National Cyber Crime Reporting Portal &nbsp;|&nbsp; Ministry of Home Affairs</p>
-    <p class="mb-0" style="font-size:11px;">Helpline: <strong style="color:#fff;">1930</strong> &nbsp;|&nbsp; Email: cybercrime@gov.in</p>
+<!-- Footer -->
+<footer class="mt-5 border-top border-dark">
+  <div class="container">
+    <div class="row g-4 mb-4">
+      <div class="col-md-4">
+        <h5 class="text-white"><span class="fs-4 me-2">🛡️</span> CyberShield</h5>
+        <p class="pe-md-4">The National Cyber Crime Reporting Portal helps citizens report incidents securely and confidentially. Our AI-driven platform ensures fast routing to the proper authorities.</p>
+        <div class="social-icons mt-3">
+          <a href="#"><i class="bi bi-twitter-x"></i></a>
+          <a href="#"><i class="bi bi-facebook"></i></a>
+          <a href="#"><i class="bi bi-youtube"></i></a>
+          <a href="#"><i class="bi bi-instagram"></i></a>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <h5>Quick Links</h5>
+        <ul>
+          <li><a href="{{ url_for('index') }}">Home</a></li>
+          <li><a href="{{ url_for('file_complaint') }}">File a Complaint</a></li>
+          <li><a href="{{ url_for('track') }}">Track Status</a></li>
+          <li><a href="{{ url_for('about') }}">About Us</a></li>
+          <li><a href="{{ url_for('contact') }}">Contact Support</a></li>
+        </ul>
+      </div>
+      <div class="col-md-4">
+        <h5>Emergency Contacts</h5>
+        <ul>
+          <li><strong>National Cybercrime Helpline:</strong> <a href="tel:1930" class="text-white fs-5 fw-bold text-decoration-none">1930</a></li>
+          <li><strong>Police Emergency:</strong> 112</li>
+          <li><strong>Women Helpline:</strong> 1091</li>
+          <li class="mt-2"><i class="bi bi-envelope me-2"></i> support@cybershield.gov.in</li>
+        </ul>
+      </div>
+    </div>
+    <div class="text-center border-top border-secondary pt-3 mt-3">
+      <p class="mb-0" style="font-size:.8rem;opacity:.5;">© 2026 Government of India. All rights reserved. | <a href="#">Privacy Policy</a> | <a href="#">Terms of Use</a></p>
+    </div>
   </div>
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<!-- AOS Animation Library -->
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+  AOS.init({
+    duration: 800,
+    once: true,
+    offset: 100
+  });
+</script>
 {% block extra_js %}{% endblock %}
 </body>
 </html>

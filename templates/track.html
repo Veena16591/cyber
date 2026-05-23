@@ -1,126 +1,261 @@
-{% extends 'base.html' %}
-{% block title %}Track Complaint{% endblock %}
+{% extends "base.html" %}
+{% block title %}Track Case | CyberShield{% endblock %}
+
+{% block extra_style %}
+<style>
+  .track-search-section {
+    background: linear-gradient(135deg, #0d1b3e 0%, #1a2a6c 100%);
+    color: white;
+    padding: 60px 0 100px 0;
+    margin-bottom: -60px;
+  }
+  .search-card {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+    padding: 24px;
+    border: none;
+  }
+  .search-input-group {
+    background: #f8fafc;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    transition: all 0.3s ease;
+  }
+  .search-input-group:focus-within {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+    background: white;
+  }
+  .search-input-group input {
+    border: none;
+    background: transparent;
+    padding: 12px;
+    font-size: 1.1rem;
+    font-weight: 500;
+    width: 100%;
+    outline: none;
+  }
+  .status-tracker {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 40px;
+    position: relative;
+    padding: 0 10px;
+  }
+  .status-tracker::before {
+    content: '';
+    position: absolute;
+    top: 15px;
+    left: 40px;
+    right: 40px;
+    height: 3px;
+    background: #e2e8f0;
+    z-index: 1;
+  }
+  .status-step {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    width: 80px;
+  }
+  .step-dot {
+    width: 32px;
+    height: 32px;
+    background: white;
+    border: 3px solid #e2e8f0;
+    border-radius: 50%;
+    margin: 0 auto 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    color: #94a3b8;
+    transition: all 0.3s ease;
+  }
+  .step-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #94a3b8;
+  }
+  .status-step.active .step-dot {
+    background: #3b82f6;
+    border-color: #3b82f6;
+    color: white;
+    box-shadow: 0 0 0 5px rgba(59, 130, 246, 0.2);
+  }
+  .status-step.active .step-label {
+    color: #1e293b;
+  }
+  .status-step.completed .step-dot {
+    background: #10b981;
+    border-color: #10b981;
+    color: white;
+  }
+  .status-step.completed .step-label {
+    color: #059669;
+  }
+  .case-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 24px;
+  }
+  .detail-item .label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+  .detail-item .value {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #1e293b;
+  }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="page-header">
+<div class="track-search-section">
   <div class="container">
-    <h2><i class="bi bi-search me-2"></i>Track Your Complaint</h2>
-    <p>Enter your case ID to check real-time status</p>
+    <div class="row justify-content-center">
+      <div class="col-lg-8 text-center">
+        <div class="d-flex align-items-center justify-content-center gap-3 mb-4">
+          <a href="{{ url_for('index') }}" class="btn btn-outline-light btn-pill px-3 py-1">
+            <i class="bi bi-arrow-left me-1"></i>Back
+          </a>
+          <h1 class="mb-0 fw-bold">Case Tracking Portal</h1>
+        </div>
+        <p class="lead opacity-75 mb-0">Securely monitor the progress of your cyber-crime complaint</p>
+      </div>
+    </div>
   </div>
 </div>
-<div class="container py-4">
-  <div class="row justify-content-center">
-    <div class="col-md-7">
 
-      <!-- Search form -->
-      <div class="card p-4 mb-4">
-        <form method="POST">
-          <label class="form-label fw-semibold">Enter Case ID</label>
-          <div class="input-group">
-            <span class="input-group-text"><i class="bi bi-search"></i></span>
-            <input type="text" name="case_id" class="form-control form-control-lg"
-                   placeholder="e.g. CC-1001" required style="text-transform:uppercase;"/>
-            <button class="btn btn-primary px-4" type="submit">Track</button>
+<div class="container pb-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      
+      <!-- Search Input -->
+      <div class="search-card mb-5">
+        <form method="GET" action="/track">
+          <div class="search-input-group mb-3">
+            <i class="bi bi-search fs-4 text-muted ms-2"></i>
+            <input type="text" name="case_id" placeholder="Enter your 10-digit Case ID (e.g. CC-1001)" 
+                   value="{{ case_id or '' }}" required autofocus>
           </div>
-          <small class="text-muted mt-1 d-block">Case IDs are in the format CC-XXXX</small>
+          <button type="submit" class="btn btn-primary w-100 py-3 fw-bold rounded-3">
+            Initiate Tracking Sequence
+          </button>
         </form>
       </div>
 
-      <!-- Result -->
-      {% if complaint %}
-      <div class="card p-4">
-        <div class="d-flex justify-content-between align-items-start mb-3">
-          <div>
-            <div class="text-muted" style="font-size:12px;">Case ID</div>
-            <div class="case-id-badge fs-5">{{ complaint.case_id }}</div>
-          </div>
-          <span class="badge badge-{{ complaint.status|lower|replace(' ','') }} px-3 py-2" style="font-size:13px;">
-            {{ complaint.status }}
-          </span>
-        </div>
+      {% if case_id %}
+        {% if complaint %}
+          <div class="card border-0 shadow-lg rounded-4 overflow-hidden mb-4">
+            <div class="card-header bg-white border-bottom p-4">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <h4 class="mb-1 fw-bold">{{ complaint.case_id }}</h4>
+                  <p class="text-muted small mb-0">Filed on {{ complaint.filed_date.strftime('%B %d, %Y') }}</p>
+                </div>
+                <div class="text-end">
+                  {% set s = complaint.status %}
+                  {% if s == 'Pending' %}
+                    <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fw-bold">UNDER REVIEW</span>
+                  {% elif s == 'In Review' or s == 'Under Review' %}
+                    <span class="badge bg-primary px-3 py-2 rounded-pill fw-bold">ACTIVE INVESTIGATION</span>
+                  {% else %}
+                    <span class="badge bg-success px-3 py-2 rounded-pill fw-bold">CASE RESOLVED</span>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+            
+            <div class="card-body p-4">
+              <!-- Visual Tracker -->
+              <div class="status-tracker">
+                <div class="status-step completed">
+                  <div class="step-dot"><i class="bi bi-check-lg"></i></div>
+                  <div class="step-label">Filed</div>
+                </div>
+                <div class="status-step {{ 'active' if complaint.status == 'Pending' else 'completed' }}">
+                  <div class="step-dot">{% if complaint.status != 'Pending' %}<i class="bi bi-check-lg"></i>{% else %}2{% endif %}</div>
+                  <div class="step-label">Review</div>
+                </div>
+                <div class="status-step {{ 'active' if 'Review' in complaint.status else ('completed' if complaint.status == 'Resolved' else '') }}">
+                  <div class="step-dot">{% if complaint.status == 'Resolved' %}<i class="bi bi-check-lg"></i>{% else %}3{% endif %}</div>
+                  <div class="step-label">Action</div>
+                </div>
+                <div class="status-step {{ 'active' if complaint.status == 'Resolved' else '' }}">
+                  <div class="step-dot">{% if complaint.status == 'Resolved' %}<i class="bi bi-check-lg"></i>{% else %}4{% endif %}</div>
+                  <div class="step-label">Closed</div>
+                </div>
+              </div>
 
-        <div class="row g-3 mb-4">
-          <div class="col-6">
-            <div class="text-muted" style="font-size:12px;">Complainant</div>
-            <div class="fw-semibold">{{ complaint.user_name }}</div>
-          </div>
-          <div class="col-6">
-            <div class="text-muted" style="font-size:12px;">Filed On</div>
-            <div class="fw-semibold">{{ complaint.filed_date.strftime('%d %b %Y, %I:%M %p') if complaint.filed_date else '—' }}</div>
-          </div>
-          <div class="col-6">
-            <div class="text-muted" style="font-size:12px;">AI Classification</div>
-            <div class="fw-semibold" style="color:#0d3b8e;">{{ complaint.crime_type or '—' }}</div>
-          </div>
-          <div class="col-6">
-            <div class="text-muted" style="font-size:12px;">Priority</div>
-            <span class="badge badge-{{ complaint.priority|lower }}">{{ complaint.priority }}</span>
-          </div>
-        </div>
+              <div class="case-detail-grid">
+                <div class="detail-item">
+                  <div class="label">Incident Category</div>
+                  <div class="value text-primary">{{ complaint.crime_type or 'Not Classified' }}</div>
+                </div>
+                <div class="detail-item">
+                  <div class="label">Priority Level</div>
+                  <div class="value">
+                    <span class="text-{{ 'danger' if complaint.priority == 'High' else ('warning' if complaint.priority == 'Medium' else 'info') }}">
+                      ● {{ complaint.priority or 'Low' }}
+                    </span>
+                  </div>
+                </div>
+                <div class="detail-item">
+                  <div class="label">Evidence Scan</div>
+                  <div class="value">
+                    {% set evidence_file = complaint.evidence_filename or complaint.evidence_url %}
+                    {% if evidence_file %}
+                      {% set final_url = url_for('serve_evidence', filename=evidence_file) if not (evidence_file.startswith('http') or evidence_file.startswith('/')) else evidence_file %}
+                      <a href="{{ final_url }}" target="_blank" class="text-decoration-none small fw-bold text-success">
+                        <i class="bi bi-file-earmark-arrow-down me-1"></i>SECURE FILE
+                      </a>
+                    {% else %}
+                      <span class="text-muted small">NOT PROVIDED</span>
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
 
-        <!-- AI confidence bar -->
-        {% if complaint.ai_confidence %}
-        <div class="mb-4">
-          <div class="d-flex justify-content-between mb-1">
-            <small class="text-muted">AI Confidence</small>
-            <small class="fw-semibold">{{ complaint.ai_confidence }}%</small>
+              {% if complaint.admin_notes %}
+              <div class="mt-4 p-4 rounded-4" style="background: #f1f5f9; border-left: 5px solid #3b82f6;">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                  <i class="bi bi-info-circle-fill text-primary"></i>
+                  <span class="fw-bold small text-primary text-uppercase letter-spacing-1">Investigator's Remarks</span>
+                </div>
+                <p class="mb-0 text-dark" style="line-height: 1.6; font-size: 0.95rem;">{{ complaint.admin_notes }}</p>
+              </div>
+              {% endif %}
+            </div>
+            
+            <div class="card-footer bg-light p-4 text-center">
+              <p class="small text-muted mb-0">For further assistance, contact our 24/7 helpline at <strong>1930</strong></p>
+            </div>
           </div>
-          <div class="progress"><div class="progress-bar bg-primary" style="width:{{ complaint.ai_confidence }}%"></div></div>
-        </div>
+        {% else %}
+          <div class="text-center py-5">
+            <div class="mb-4">
+              <i class="bi bi-exclamation-octagon text-danger" style="font-size: 4rem;"></i>
+            </div>
+            <h3 class="fw-bold">No Records Found</h3>
+            <p class="text-muted">The Case ID <strong>{{ case_id }}</strong> does not exist in our secure database.<br>Please verify the ID and try again.</p>
+          </div>
         {% endif %}
-
-        <!-- Timeline -->
-        <h6 class="fw-bold mb-3">Case Timeline</h6>
-        <div class="timeline">
-          <div class="tl-item">
-            <div class="tl-dot"></div>
-            <div class="tl-text">Complaint filed by citizen</div>
-            <div class="tl-time">{{ complaint.filed_date.strftime('%d %b %Y, %I:%M %p') if complaint.filed_date else '—' }}</div>
-          </div>
-          <div class="tl-item">
-            <div class="tl-dot"></div>
-            <div class="tl-text">AI analysis complete — {{ complaint.crime_type }} ({{ complaint.ai_confidence }}% confidence)</div>
-            <div class="tl-time">Automatic — same as filing time</div>
-          </div>
-          {% if complaint.status in ['In Review','Resolved','Rejected'] %}
-          <div class="tl-item">
-            <div class="tl-dot"></div>
-            <div class="tl-text">Assigned to cyber crime officer</div>
-            <div class="tl-time">{{ complaint.updated_at.strftime('%d %b %Y') if complaint.updated_at else '—' }}</div>
-          </div>
-          {% else %}
-          <div class="tl-item">
-            <div class="tl-dot inactive"></div>
-            <div class="tl-text" style="color:#adb5bd;">Pending assignment to officer</div>
-          </div>
-          {% endif %}
-          {% if complaint.status == 'Resolved' %}
-          <div class="tl-item">
-            <div class="tl-dot" style="background:#198754;box-shadow:0 0 0 2px #198754;"></div>
-            <div class="tl-text" style="color:#198754;">Case resolved</div>
-          </div>
-          {% elif complaint.status == 'Rejected' %}
-          <div class="tl-item">
-            <div class="tl-dot" style="background:#e63946;box-shadow:0 0 0 2px #e63946;"></div>
-            <div class="tl-text" style="color:#e63946;">Case rejected</div>
-          </div>
-          {% else %}
-          <div class="tl-item">
-            <div class="tl-dot inactive"></div>
-            <div class="tl-text" style="color:#adb5bd;">Awaiting resolution</div>
-          </div>
-          {% endif %}
-        </div>
-
-        {% if complaint.admin_notes %}
-        <div class="mt-3 p-3" style="background:#f8f9fa;border-radius:8px;border-left:3px solid #0d3b8e;">
-          <div class="fw-semibold mb-1" style="font-size:13px;">Officer Notes</div>
-          <div style="font-size:13px;color:#374151;">{{ complaint.admin_notes }}</div>
-        </div>
-        {% endif %}
-      </div>
       {% endif %}
 
     </div>
   </div>
 </div>
 {% endblock %}
+

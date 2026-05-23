@@ -1,86 +1,384 @@
 {% extends 'base.html' %}
-{% block title %}My Dashboard{% endblock %}
+{% block title %}My Dashboard | CyberShield{% endblock %}
+
+{% block extra_style %}
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  body, .card { font-family: 'Poppins', sans-serif; }
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: #f1f1f1; }
+  ::-webkit-scrollbar-thumb { background: #1a6ed8; border-radius: 4px; }
+
+  /* ── Header Section ── */
+  .dashboard-header {
+    background: linear-gradient(135deg, #0a0f2c 0%, #0d3b8e 50%, #0a3d62 100%);
+    color: #fff;
+    padding: 3rem 0 4.5rem 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .dot-grid {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image: radial-gradient(circle, rgba(255,255,255,0.06) 1px, transparent 1px);
+    background-size: 30px 30px;
+    animation: slowPan 30s linear infinite;
+    z-index: 1;
+  }
+  @keyframes slowPan {
+    0% { background-position: 0 0; }
+    100% { background-position: -300px -300px; }
+  }
+  .header-content { position: relative; z-index: 2; }
+  .dashboard-header h2 { font-weight: 700; font-size: 2rem; margin-bottom: 0.2rem; }
+  .dashboard-header p { opacity: 0.85; font-size: 1.05rem; }
+  #liveClock {
+    font-family: monospace;
+    color: #00b4ff;
+    font-size: 1.4rem;
+    font-weight: 600;
+  }
+  .shimmer-line {
+    height: 3px;
+    background: linear-gradient(90deg, #0d3b8e, #00b4ff, #7c3aed, #0d3b8e);
+    background-size: 300%;
+    animation: shimmerLine 4s linear infinite;
+    margin-bottom: -3px; /* Pull up to touch header */
+  }
+  @keyframes shimmerLine {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 100% 50%; }
+  }
+
+  /* ── Stat Cards ── */
+  .stat-card-clickable {
+    cursor: pointer;
+    border-radius: 16px;
+    background: #fff;
+    border: none;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.07);
+    padding: 1.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s cubic-bezier(0.16,1,0.3,1), box-shadow 0.3s cubic-bezier(0.16,1,0.3,1);
+    height: 100%;
+  }
+  .stat-card-clickable:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.12);
+  }
+  .stat-card-total { border-top: 4px solid #0d3b8e; }
+  .stat-card-total .stat-val { color: #0a0f2c; }
+  .stat-card-total .bg-icon { color: #0d3b8e; }
+  
+  .stat-card-open { border-top: 4px solid #e63946; }
+  .stat-card-open .stat-val { color: #0a0f2c; }
+  .stat-card-open .bg-icon { color: #e63946; }
+  
+  .stat-card-resolved { border-top: 4px solid #10b981; }
+  .stat-card-resolved .stat-val { color: #0a0f2c; }
+  .stat-card-resolved .bg-icon { color: #10b981; }
+  
+  .stat-card-notif { border-top: 4px solid #f59e0b; }
+  .stat-card-notif .stat-val { color: #0a0f2c; }
+  .stat-card-notif .bg-icon { color: #f59e0b; }
+
+  .stat-val { font-size: 2.4rem; font-weight: 800; z-index: 2; position: relative; }
+  .stat-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 1.5px; color: #6c757d; z-index: 2; position: relative; }
+  .bg-icon {
+    position: absolute;
+    bottom: -15px;
+    right: 10px;
+    font-size: 5rem;
+    opacity: 0.05;
+    z-index: 1;
+  }
+
+  /* ── Complaints Table ── */
+  .table-container {
+    border-radius: 16px;
+    border: none;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+    background: #fff;
+    padding: 1rem;
+    overflow: hidden;
+  }
+  .table-custom {
+    border-collapse: separate;
+    border-spacing: 0 10px;
+    margin-bottom: 0;
+  }
+  .table-custom thead th {
+    background: #f8faff;
+    border: none;
+    color: #6c757d;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 12px 20px;
+    font-weight: 600;
+  }
+  .table-custom tbody tr {
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    border-radius: 10px;
+    transition: transform 0.2s cubic-bezier(0.16,1,0.3,1);
+  }
+  .table-custom tbody tr:hover { transform: scale(1.01); }
+  .table-custom tbody td {
+    border: none;
+    padding: 16px 20px;
+    vertical-align: middle;
+  }
+  .table-custom tbody td:first-child { border-top-left-radius: 10px; border-bottom-left-radius: 10px; }
+  .table-custom tbody td:last-child { border-top-right-radius: 10px; border-bottom-right-radius: 10px; }
+  
+  .crime-type-text { font-weight: 700; color: #0d3b8e; }
+  .badge-pill { padding: 6px 14px; font-size: 0.75rem; font-weight: 600; border-radius: 50rem; display: inline-block; }
+  
+  .btn-view {
+    background: linear-gradient(135deg, #0d3b8e, #1a6ed8);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 5px 16px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    text-decoration: none;
+    display: inline-block;
+    transition: opacity 0.2s;
+  }
+  .btn-view:hover { color: #fff; opacity: 0.9; }
+
+  /* ── Right Sidebar ── */
+  .quick-actions-card {
+    border-radius: 16px;
+    border: none;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+    background: #fff;
+  }
+  .action-btn {
+    background: #f8faff;
+    border: 1.5px solid #e2eaf8;
+    border-radius: 10px;
+    color: #0d3b8e;
+    font-weight: 600;
+    padding: 10px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    text-decoration: none;
+    transition: all 0.3s cubic-bezier(0.16,1,0.3,1);
+    margin-bottom: 10px;
+  }
+  .action-btn:hover { background: #0d3b8e; color: #fff; border-color: #0d3b8e; }
+  .action-btn-logout {
+    border-color: #fee2e2;
+    color: #dc2626;
+    background: #fff9f9;
+  }
+  .action-btn-logout:hover { background: #dc2626; color: #fff; border-color: #dc2626; }
+
+  .notification-item {
+    border-radius: 8px;
+    margin-bottom: 4px;
+    padding: 12px 16px;
+  }
+  .notif-unread { border-left: 3px solid #1a6ed8; background: #f8faff; }
+  .notif-read { border-left: 3px solid transparent; background: #fff; }
+
+  .fade-row { animation: fadeInRow 0.4s ease forwards; }
+  @keyframes fadeInRow {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="page-header">
-  <div class="container">
-    <h2><i class="bi bi-grid me-2"></i>My Dashboard</h2>
-    <p>Welcome back, {{ session.name }} — manage your complaints here</p>
+<div class="dashboard-header">
+  <div class="dot-grid"></div>
+  <div class="container header-content">
+    <div class="d-flex justify-content-between align-items-center flex-wrap">
+      <div>
+        <h2><i class="bi bi-grid-1x2-fill me-2"></i>My Dashboard</h2>
+        <p class="mb-0">Welcome back, <strong>{{ current_user.name }}</strong>. Here's your operations overview.</p>
+      </div>
+      <div id="liveClock" class="mt-3 mt-md-0"></div>
+    </div>
   </div>
 </div>
-<div class="container py-4">
+<div class="shimmer-line"></div>
 
-  <!-- Stats -->
+<div class="container py-5" style="margin-top: -3.5rem; position: relative; z-index: 10;">
+  <!-- Interactive Quick Stats -->
   <div class="row g-3 mb-4">
     <div class="col-6 col-md-3">
-      <div class="stat-card"><div class="stat-val">{{ stats.total }}</div><div class="stat-label">Total Complaints</div></div>
+      <div class="stat-card-clickable stat-card-total" onclick="filterTable('all')">
+        <i class="bi bi-folder2 bg-icon"></i>
+        <div class="stat-val">{{ stats.total }}</div>
+        <div class="stat-label">Total Complaints</div>
+      </div>
     </div>
     <div class="col-6 col-md-3">
-      <div class="stat-card danger"><div class="stat-val">{{ stats.open }}</div><div class="stat-label">Open</div></div>
+      <div class="stat-card-clickable stat-card-open" onclick="filterTable('Open')">
+        <i class="bi bi-exclamation-triangle bg-icon"></i>
+        <div class="stat-val">{{ stats.open }}</div>
+        <div class="stat-label">Open Cases</div>
+      </div>
     </div>
     <div class="col-6 col-md-3">
-      <div class="stat-card warning"><div class="stat-val">{{ stats.review }}</div><div class="stat-label">In Review</div></div>
+      <div class="stat-card-clickable stat-card-resolved" onclick="filterTable('Resolved')">
+        <i class="bi bi-check-circle bg-icon"></i>
+        <div class="stat-val">{{ stats.resolved }}</div>
+        <div class="stat-label">Resolved Cases</div>
+      </div>
     </div>
     <div class="col-6 col-md-3">
-      <div class="stat-card success"><div class="stat-val">{{ stats.resolved }}</div><div class="stat-label">Resolved</div></div>
+      <div class="stat-card-clickable stat-card-notif" onclick="window.location.href='{{ url_for('notifications') }}'">
+        <i class="bi bi-bell bg-icon"></i>
+        <div class="stat-val">
+          {% if unread_notifications and unread_notifications > 0 %}
+          <span class="position-absolute translate-middle badge rounded-pill bg-danger" style="font-size: 0.6rem; top: 10px; margin-left: 20px;">
+            {{ unread_notifications }}
+          </span>
+          {% endif %}
+          <i class="bi bi-bell-fill" style="font-size: 2rem;"></i>
+        </div>
+        <div class="stat-label">Notifications</div>
+      </div>
     </div>
   </div>
 
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <h5 class="fw-bold mb-0">My Complaints</h5>
-    <a href="{{ url_for('file_complaint') }}" class="btn btn-primary btn-sm">
-      <i class="bi bi-plus-circle me-1"></i>File New Complaint
-    </a>
-  </div>
+  <!-- Main Content -->
+  <div class="row g-4">
+    <!-- Left Column - Complaints List -->
+    <div class="col-lg-8">
+      <div class="table-container">
+        <div class="d-flex justify-content-between align-items-center mb-3 px-2">
+          <h5 class="fw-bold mb-0 text-dark" style="font-size: 1.1rem;"><i class="bi bi-list-columns me-2"></i>My Complaints</h5>
+        </div>
+        
+        {% if complaints %}
+        <div class="table-responsive px-2 pb-2">
+          <table class="table table-custom w-100" id="complaintsTable">
+            <thead>
+              <tr>
+                <th>Case ID</th>
+                <th>Details</th>
+                <th>Status</th>
+                <th>Filed On</th>
+                <th class="text-end">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for complaint in complaints %}
+              <tr class="complaint-row" data-status="{{ complaint.status }}">
+                <td><span class="case-id-badge" style="background:#f1f5ff; color:#1565c0; padding:4px 8px; border-radius:6px; font-family:monospace; font-size:0.8rem;">{{ complaint.case_id }}</span></td>
+                <td>
+                  <div class="crime-type-text">{{ complaint.crime_type or 'N/A' }}</div>
+                  <div class="small text-muted text-truncate" style="max-width: 150px;">{{ complaint.description }}</div>
+                </td>
+                <td>
+                  <span class="badge badge-pill badge-{{ complaint.status.lower().replace(' ', '') }}">
+                    {{ complaint.status }}
+                  </span>
+                </td>
+                <td><span class="small fw-medium text-muted">{{ complaint.filed_date.strftime('%d %b %Y') }}</span></td>
+                <td class="text-end">
+                  <a href="{{ url_for('view_complaint', case_id=complaint.case_id) }}" class="btn-view">
+                    View
+                  </a>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+          <i class="bi bi-folder-x text-muted" style="font-size: 4rem;"></i>
+          <h5 class="fw-bold mt-3 text-dark">No complaints filed yet</h5>
+          <p class="text-muted mb-4">You have not submitted any cyber crime reports.</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
 
-  {% if complaints %}
-  <div class="card">
-    <div class="table-responsive">
-      <table class="table table-hover mb-0">
-        <thead>
-          <tr>
-            <th>Case ID</th><th>AI Classification</th><th>Confidence</th>
-            <th>Priority</th><th>Status</th><th>Filed</th><th>Action</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for c in complaints %}
-          <tr>
-            <td><span class="case-id-badge">{{ c.case_id }}</span></td>
-            <td>{{ c.crime_type or '—' }}</td>
-            <td>
-              {% if c.ai_confidence %}
-              <div class="d-flex align-items-center gap-2">
-                <div class="progress flex-grow-1" style="height:6px;width:60px;">
-                  <div class="progress-bar bg-primary" style="width:{{ c.ai_confidence }}%"></div>
-                </div>
-                <span style="font-size:12px;">{{ c.ai_confidence }}%</span>
+    <!-- Right Column - Notifications & Quick Actions -->
+    <div class="col-lg-4">
+      
+      <!-- Quick Actions -->
+      <div class="card quick-actions-card mb-4 p-4">
+        <h6 class="fw-bold text-uppercase text-muted mb-3" style="letter-spacing: 1px; font-size: 0.8rem;">Quick Actions</h6>
+        <a href="{{ url_for('file_complaint') }}" class="action-btn">
+          <span><i class="bi bi-file-earmark-plus me-2"></i>File Complaint</span>
+          <i class="bi bi-chevron-right small"></i>
+        </a>
+        <a href="{{ url_for('track') }}" class="action-btn">
+          <span><i class="bi bi-search me-2"></i>Track Status</span>
+          <i class="bi bi-chevron-right small"></i>
+        </a>
+        <a href="{{ url_for('logout') }}" class="action-btn action-btn-logout mt-3">
+          <span><i class="bi bi-box-arrow-right me-2"></i>Secure Logout</span>
+        </a>
+      </div>
+
+      <!-- Recent Notifications -->
+      <div class="card quick-actions-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6 class="fw-bold text-uppercase text-muted mb-0" style="letter-spacing: 1px; font-size: 0.8rem;">Recent Alerts</h6>
+          <a href="{{ url_for('notifications') }}" class="text-decoration-none small fw-semibold" style="color: #1a6ed8;">View All</a>
+        </div>
+        <div style="max-height: 350px; overflow-y: auto; margin: 0 -10px; padding: 0 10px;">
+          {% if notifications %}
+            {% for notif in notifications %}
+            <div class="notification-item {% if notif.is_read %}notif-read{% else %}notif-unread{% endif %}">
+              <div class="d-flex w-100 justify-content-between mb-1">
+                <h6 class="mb-0 fw-bold text-dark" style="font-size: 0.85rem;">{{ notif.title }}</h6>
+                <small class="text-muted" style="font-size: 0.75rem;">{{ notif.created_at.strftime('%d %b') }}</small>
               </div>
-              {% else %}—{% endif %}
-            </td>
-            <td>
-              <span class="badge badge-{{ c.priority|lower }}">{{ c.priority }}</span>
-            </td>
-            <td>
-              <span class="badge badge-{{ c.status|lower|replace(' ','') }}">{{ c.status }}</span>
-            </td>
-            <td style="font-size:12px;color:#6c757d;">{{ c.filed_date.strftime('%d %b %Y') if c.filed_date else '—' }}</td>
-            <td>
-              <a href="{{ url_for('track_complaint', case_id=c.case_id) }}" class="btn btn-sm btn-outline-primary" style="font-size:12px;">
-                <i class="bi bi-eye me-1"></i>Track
-              </a>
-            </td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+              <p class="mb-0 text-muted small" style="line-height: 1.4;">{{ notif.message[:60] }}...</p>
+            </div>
+            {% endfor %}
+          {% else %}
+            <div class="text-center py-4 px-3">
+              <i class="bi bi-bell-slash text-muted" style="font-size: 2rem;"></i>
+              <p class="text-muted small mt-2 mb-0">No recent notifications</p>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+      
     </div>
   </div>
-  {% else %}
-  <div class="text-center py-5">
-    <i class="bi bi-folder2-open" style="font-size:48px;color:#adb5bd;"></i>
-    <h6 class="mt-3 text-muted">No complaints filed yet</h6>
-    <a href="{{ url_for('file_complaint') }}" class="btn btn-primary mt-2">File Your First Complaint</a>
-  </div>
-  {% endif %}
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Live Clock Update
+  function updateClock() {
+    const clockEl = document.getElementById('liveClock');
+    if (clockEl) {
+      clockEl.innerText = new Date().toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+    }
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  // Complaint Filtering Logic
+  function filterTable(status) {
+    const rows = document.querySelectorAll('.complaint-row');
+    rows.forEach(row => {
+      row.classList.remove('fade-row');
+      if (status === 'all' || row.dataset.status === status) {
+        row.style.display = '';
+        setTimeout(() => row.classList.add('fade-row'), 10);
+      } else {
+        row.style.display = 'none';
+      }
+    });
+  }
+</script>
 {% endblock %}

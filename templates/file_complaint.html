@@ -1,117 +1,212 @@
 {% extends 'base.html' %}
-{% block title %}File Complaint{% endblock %}
+{% block title %}File Complaint | CyberShield{% endblock %}
 {% block content %}
 <div class="page-header">
   <div class="container">
-    <h2><i class="bi bi-file-earmark-plus me-2"></i>File a Complaint</h2>
-    <p>Our AI will instantly classify your complaint and assign a priority</p>
+    <div class="d-flex align-items-center gap-3">
+      <a href="{{ url_for('user_dashboard') }}" class="btn btn-outline-light btn-sm btn-pill px-3">
+        <i class="bi bi-arrow-left me-1"></i>Back
+      </a>
+      <div>
+        <h2 class="mb-0"><i class="bi bi-file-earmark-plus me-2"></i>File a Cyber Crime Complaint</h2>
+        <p class="mb-0">Report cyber crimes with supporting evidence</p>
+      </div>
+    </div>
   </div>
 </div>
-<div class="container py-4">
+
+<div class="container py-5">
   <div class="row justify-content-center">
-    <div class="col-md-8">
+    <div class="col-lg-8">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+          <div class="alert alert-{{ 'danger' if category == 'error' else 'success' }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
       <div class="card p-4">
-        <form method="POST" id="complaintForm" enctype="multipart/form-data">
-          <div class="row g-3 mb-3">
-            <div class="col-md-6">
-              <label class="form-label">Incident Date *</label>
-              <input type="date" name="incident_date" class="form-control" required
-                     max="{{ now().strftime('%Y-%m-%d') if now else '' }}"/>
-            </div>
-            <div class="col-md-6">
-              <label class="form-label">Upload Evidence/Screenshot *</label>
-              <input type="file" name="evidence_file" class="form-control" required accept="image/*,.pdf,.doc,.docx"
-                     title="Upload image, PDF, or document as proof"/>
-              <small class="text-muted d-block mt-1">Accepted: Images, PDF, Word Documents (Max 5MB)</small>
-            </div>
+        <form method="POST" enctype="multipart/form-data">
+          <div class="mb-3">
+            <label class="form-label">Location <span class="text-danger">*</span></label>
+            <input type="text" name="location" class="form-control" placeholder="City, State" required>
           </div>
 
           <div class="mb-3">
-            <label class="form-label">Describe the Incident *
-              <small class="text-muted fw-normal">(AI will analyse this text)</small>
-            </label>
-            <textarea name="description" id="descriptionText" class="form-control" rows="7" required
-                      placeholder="Describe what happened in detail — when, how it started, any suspicious links, phone numbers, amounts lost, etc. The more detail, the better our AI can classify it."></textarea>
-            <div class="d-flex justify-content-between mt-1">
-              <small class="text-muted">Minimum 50 characters recommended</small>
-              <small id="charCount" class="text-muted">0 characters</small>
+            <label class="form-label">Incident Date <span class="text-danger">*</span></label>
+            <input type="date" name="incident_date" class="form-control" required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Description of Incident <span class="text-danger">*</span></label>
+            <textarea id="description" name="description" class="form-control" rows="6" placeholder="Describe what happened in detail..." required></textarea>
+            <div id="ai-status" class="mt-2 text-muted small d-none">
+              <span class="spinner-border spinner-border-sm me-1"></span> AI is analyzing your description...
             </div>
           </div>
 
-          <!-- AI Result Box -->
-          <div id="aiResultBox" class="ai-result-box" style="display:none;">
-            <div class="ai-title"><i class="bi bi-cpu me-2"></i>AI Analysis Result</div>
-            <div class="row g-2">
-              <div class="col-6">
-                <div style="font-size:12px;color:#6c757d;">Detected Crime Type</div>
-                <div id="aiType" class="fw-semibold" style="color:#0d3b8e;font-size:15px;">—</div>
-              </div>
-              <div class="col-6">
-                <div style="font-size:12px;color:#6c757d;">Priority</div>
-                <div id="aiPriority" class="fw-semibold" style="font-size:15px;">—</div>
-              </div>
-              <div class="col-12 mt-2">
-                <div style="font-size:12px;color:#6c757d;" class="mb-1">AI Confidence</div>
-                <div class="d-flex align-items-center gap-2">
-                  <div class="progress flex-grow-1"><div id="aiBar" class="progress-bar bg-primary" style="width:0%"></div></div>
-                  <span id="aiConf" class="fw-semibold" style="font-size:13px;min-width:36px;">0%</span>
+          <!-- AI Prediction Panel -->
+          <div id="ai-panel" class="card border-primary mt-3 d-none">
+            <div class="card-header bg-primary text-white">
+              <i class="bi bi-robot me-2"></i> AI Prediction (auto-updates as you type)
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-3">
+                  <strong>Crime Type:</strong>
+                  <p id="ai-crime-type" class="text-primary fw-bold">--</p>
+                </div>
+                <div class="col-md-3">
+                  <strong>Confidence:</strong>
+                  <p id="ai-confidence" class="text-success fw-bold">--</p>
+                </div>
+                <div class="col-md-3">
+                  <strong>Emotion Detected:</strong>
+                  <p id="ai-emotion" class="text-warning fw-bold">--</p>
+                </div>
+                <div class="col-md-3">
+                  <strong>Priority:</strong>
+                  <p id="ai-priority" class="fw-bold">--</p>
                 </div>
               </div>
-              <div class="col-6">
-                <div style="font-size:12px;color:#6c757d;">Sentiment</div>
-                <div id="aiSentiment" style="font-size:13px;">—</div>
-              </div>
             </div>
           </div>
 
-          <div class="mt-4 d-flex gap-2">
-            <button type="submit" class="btn btn-primary px-4 fw-semibold">
+          <input type="hidden" name="crime_type" id="hidden-crime-type">
+          <input type="hidden" name="ai_confidence" id="hidden-confidence">
+          <input type="hidden" name="sentiment" id="hidden-sentiment">
+          <input type="hidden" name="priority" id="hidden-priority">
+
+          <div class="mb-4" style="margin-top: 1rem;">
+            <label class="form-label">
+              <span class="text-danger">*</span> <strong>Evidence / Supporting Document</strong>
+              <br>
+              <small class="text-muted">Evidence is mandatory to file a complaint. Upload photos, screenshots, PDFs, or documents as proof.</small>
+            </label>
+            <div class="card card-body border-2 border-dashed text-center py-4" style="border-color: #ccc; cursor: pointer;" id="dropZone">
+              <i class="bi bi-cloud-arrow-up" style="font-size: 2rem; color: #0d3b8e;"></i>
+              <p class="mt-2 mb-1"><strong>Click or drag evidence here</strong></p>
+              <small class="text-muted">Supported: PDF, PNG, JPG, JPEG, GIF, DOC, DOCX (Max 10MB)</small>
+              <input type="file" name="evidence" class="form-control d-none" id="evidenceFile" accept=".pdf,.png,.jpg,.jpeg,.gif,.doc,.docx" required>
+            </div>
+            <small id="fileName" class="text-muted mt-2 d-block"></small>
+          </div>
+
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary px-4">
               <i class="bi bi-send me-2"></i>Submit Complaint
             </button>
             <a href="{{ url_for('user_dashboard') }}" class="btn btn-outline-secondary px-4">Cancel</a>
           </div>
+
+          <small class="d-block mt-3 text-muted">
+            <i class="bi bi-info-circle me-1"></i>
+            Your Case ID will be generated after successful submission. Use it to track your complaint.
+          </small>
         </form>
       </div>
     </div>
   </div>
 </div>
-{% endblock %}
 
-{% block extra_js %}
 <script>
-const desc = document.getElementById('descriptionText');
-const charCount = document.getElementById('charCount');
-let aiTimer = null;
+  // ── File drop zone ──────────────────────────────────────────────
+  const dropZone = document.getElementById('dropZone');
+  const fileInput = document.getElementById('evidenceFile');
+  const fileName  = document.getElementById('fileName');
 
-desc.addEventListener('input', function() {
-  charCount.textContent = this.value.length + ' characters';
-  clearTimeout(aiTimer);
-  if (this.value.length >= 20) {
-    aiTimer = setTimeout(() => classifyText(this.value), 700);
-  } else {
-    document.getElementById('aiResultBox').style.display = 'none';
-  }
-});
-
-async function classifyText(text) {
-  try {
-    const res  = await fetch('/api/classify', {
-      method: 'POST',
-      headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({text})
-    });
-    const data = await res.json();
-    if (data.crime_type) {
-      document.getElementById('aiResultBox').style.display = 'block';
-      document.getElementById('aiType').textContent      = data.crime_type;
-      document.getElementById('aiConf').textContent      = data.confidence + '%';
-      document.getElementById('aiBar').style.width       = data.confidence + '%';
-      document.getElementById('aiSentiment').textContent = data.sentiment;
-      const p = document.getElementById('aiPriority');
-      p.textContent = data.priority;
-      p.style.color = data.priority === 'High' ? '#e63946' : data.priority === 'Medium' ? '#f4a261' : '#198754';
+  dropZone.addEventListener('click', () => fileInput.click());
+  dropZone.addEventListener('dragover', e => {
+    e.preventDefault();
+    dropZone.style.borderColor = '#0d3b8e';
+    dropZone.style.backgroundColor = '#f0f4ff';
+  });
+  dropZone.addEventListener('dragleave', () => {
+    dropZone.style.borderColor = '#ccc';
+    dropZone.style.backgroundColor = 'transparent';
+  });
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropZone.style.borderColor = '#ccc';
+    dropZone.style.backgroundColor = 'transparent';
+    fileInput.files = e.dataTransfer.files;
+    updateFileName();
+  });
+  fileInput.addEventListener('change', updateFileName);
+  function updateFileName() {
+    if (fileInput.files.length > 0) {
+      fileName.textContent = '✓ File selected: ' + fileInput.files[0].name;
+      fileName.style.color = '#28a745';
+    } else {
+      fileName.textContent = '';
     }
-  } catch(e) {}
-}
+  }
+
+  // ── AI Auto-Predict on typing ────────────────────────────────────
+  let debounceTimer = null;
+
+  document.getElementById('description').addEventListener('input', function () {
+    const desc = this.value.trim();
+
+    // Reset panel if text is too short
+    if (desc.length < 15) {
+      document.getElementById('ai-panel').classList.add('d-none');
+      document.getElementById('ai-status').classList.add('d-none');
+      return;
+    }
+
+    // Show "analyzing..." status
+    document.getElementById('ai-status').classList.remove('d-none');
+
+    // Debounce: wait 1 second after user stops typing
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => analyzeDescription(desc), 1000);
+  });
+
+  async function analyzeDescription(desc) {
+    try {
+      const res = await fetch('/api/predict-crime', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ description: desc })
+      });
+      const data = await res.json();
+
+      if (!res.ok) throw new Error(data.error || 'Failed');
+
+      // Fill display fields
+      document.getElementById('ai-crime-type').textContent = data.crime_type;
+      document.getElementById('ai-confidence').textContent = data.confidence + '%';
+      document.getElementById('ai-emotion').textContent =
+        data.sentiment.charAt(0).toUpperCase() + data.sentiment.slice(1);
+      document.getElementById('ai-priority').textContent = data.priority;
+
+      // Set priority color
+      const priorityEl = document.getElementById('ai-priority');
+      priorityEl.className = 'fw-bold ' + (
+        data.priority === 'High'   ? 'text-danger' :
+        data.priority === 'Medium' ? 'text-warning' : 'text-success'
+      );
+
+      // Fill hidden form fields so they submit with the form
+      document.getElementById('hidden-crime-type').value  = data.crime_type;
+      document.getElementById('hidden-confidence').value  = data.confidence;
+      document.getElementById('hidden-sentiment').value   = data.sentiment;
+      document.getElementById('hidden-priority').value    = data.priority;
+
+      // Show panel, hide status spinner
+      document.getElementById('ai-panel').classList.remove('d-none');
+      document.getElementById('ai-status').classList.add('d-none');
+
+    } catch (err) {
+      document.getElementById('ai-status').classList.add('d-none');
+      // Silent fail — user can still submit, backend will classify
+    }
+  }
 </script>
 {% endblock %}
+

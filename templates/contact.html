@@ -1,139 +1,181 @@
 {% extends 'base.html' %}
-{% block title %}Contact Us{% endblock %}
-{% block content %}
+{% block title %}Contact Support | CyberShield{% endblock %}
 
-<!-- Page Header -->
-<div class="page-header">
+{% block extra_style %}
+<style>
+  .contact-hero {
+    background: #f8fafc;
+    padding: 60px 0;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .info-card {
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+    border: 1px solid #e2e8f0;
+    height: 100%;
+    transition: all 0.3s ease;
+  }
+  .info-card:hover {
+    border-color: #3b82f6;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+  }
+  .contact-form-card {
+    background: white;
+    border-radius: 16px;
+    padding: 40px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+    border: 1px solid #f1f5f9;
+  }
+  .faq-accordion .accordion-item {
+    border: none;
+    margin-bottom: 12px;
+    border-radius: 12px !important;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .faq-accordion .accordion-button {
+    font-weight: 600;
+    padding: 20px;
+    background: white;
+  }
+  .faq-accordion .accordion-button:not(.collapsed) {
+    background: #f8fafc;
+    color: #3b82f6;
+    box-shadow: none;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="contact-hero">
   <div class="container">
-    <h2><i class="bi bi-telephone me-2"></i>Contact Us</h2>
-    <p>We're here to help. Reach out to us anytime.</p>
+    <div class="row align-items-center">
+      <div class="col-lg-6">
+        <h1 class="fw-bold mb-3">Support Center</h1>
+        <p class="text-muted lead mb-0">Our dedicated team is available 24/7 to assist with your cyber security concerns.</p>
+      </div>
+      <div class="col-lg-6 text-lg-end">
+        <div class="d-inline-flex align-items-center gap-2 bg-white px-4 py-2 rounded-pill shadow-sm border">
+          <span class="text-success fs-4">●</span>
+          <span class="fw-bold small text-uppercase letter-spacing-1">System Operational</span>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 
 <section class="py-5">
   <div class="container">
-    <div class="row g-4">
-      <!-- Contact Info -->
+    <div class="row g-4 mb-5">
       <div class="col-md-4">
-        <div style="background:#f8f9fa;border-radius:12px;padding:30px;">
-          <h5 class="fw-bold mb-4" style="color:#0d3b8e;">Get In Touch</h5>
-          
-          <div class="mb-4">
-            <div style="display:flex;align-items:center;margin-bottom:12px;">
-              <i class="bi bi-telephone-fill" style="font-size:20px;color:#0d3b8e;margin-right:12px;"></i>
-              <div>
-                <div style="font-size:12px;color:#6c757d;">National Helpline</div>
-                <div class="fw-bold">1930</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="mb-4">
-            <div style="display:flex;align-items:center;margin-bottom:12px;">
-              <i class="bi bi-envelope-fill" style="font-size:20px;color:#0d3b8e;margin-right:12px;"></i>
-              <div>
-                <div style="font-size:12px;color:#6c757d;">Email Support</div>
-                <div class="fw-bold" style="font-size:14px;">support@cybershield.gov.in</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="mb-4">
-            <div style="display:flex;align-items:center;margin-bottom:12px;">
-              <i class="bi bi-geo-alt-fill" style="font-size:20px;color:#0d3b8e;margin-right:12px;"></i>
-              <div>
-                <div style="font-size:12px;color:#6c757d;">Address</div>
-                <div class="fw-bold" style="font-size:14px;">Cyber Crime Division<br>Ministry of Home Affairs<br>New Delhi</div>
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <div style="display:flex;align-items:center;margin-bottom:12px;">
-              <i class="bi bi-clock-fill" style="font-size:20px;color:#0d3b8e;margin-right:12px;"></i>
-              <div>
-                <div style="font-size:12px;color:#6c757d;">Availability</div>
-                <div class="fw-bold">24/7</div>
-              </div>
-            </div>
-          </div>
+        <div class="info-card">
+          <i class="bi bi-telephone-fill text-primary fs-3 mb-3 d-block"></i>
+          <h6 class="fw-bold text-uppercase small text-muted mb-2">Emergency Hotline</h6>
+          <h4 class="fw-bold mb-1">1930</h4>
+          <p class="small text-muted mb-0">Toll-free national cyber crime helpline</p>
         </div>
       </div>
+      <div class="col-md-4">
+        <div class="info-card">
+          <i class="bi bi-envelope-fill text-primary fs-3 mb-3 d-block"></i>
+          <h6 class="fw-bold text-uppercase small text-muted mb-2">Official Inquiry</h6>
+          <h4 class="fw-bold mb-1" style="font-size: 1.1rem;">support@cybershield.gov</h4>
+          <p class="small text-muted mb-0">Average response time: 4 hours</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="info-card">
+          <i class="bi bi-geo-alt-fill text-primary fs-3 mb-3 d-block"></i>
+          <h6 class="fw-bold text-uppercase small text-muted mb-2">Command Center</h6>
+          <h4 class="fw-bold mb-1" style="font-size: 1.1rem;">New Delhi, India</h4>
+          <p class="small text-muted mb-0">Ministry of Home Affairs Division</p>
+        </div>
+      </div>
+    </div>
 
-      <!-- Contact Form -->
-      <div class="col-md-8">
-        <div style="background:#fff;border-radius:12px;padding:30px;border:1px solid #e8ecf4;box-shadow:0 2px 8px rgba(0,0,0,.05);">
-          <h5 class="fw-bold mb-4" style="color:#0d3b8e;">Send us a Message</h5>
-          
+    <div class="row g-5">
+      <div class="col-lg-7">
+        <div class="contact-form-card">
+          <h3 class="fw-bold mb-4">Official Inquiry Form</h3>
           <form method="POST" action="{{ url_for('contact') }}">
-            <div class="mb-3">
-              <label class="form-label">Name <span style="color:red;">*</span></label>
-              <input type="text" name="name" class="form-control" placeholder="Your full name" required>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">Full Name</label>
+                <input type="text" name="name" class="form-control py-2" placeholder="Ex: Rahul Sharma" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">Email Address</label>
+                <input type="email" name="email" class="form-control py-2" placeholder="name@domain.com" required>
+              </div>
+              <div class="col-12">
+                <label class="form-label small fw-bold">Subject / Reference Case ID</label>
+                <input type="text" name="subject" class="form-control py-2" placeholder="Subject of your inquiry" required>
+              </div>
+              <div class="col-12">
+                <label class="form-label small fw-bold">Detailed Description</label>
+                <textarea name="message" class="form-control" rows="5" placeholder="Please provide as much detail as possible..." required></textarea>
+              </div>
+              <div class="col-12 mt-4">
+                <button type="submit" class="btn btn-primary w-100 py-3 fw-bold rounded-3">
+                  Submit Official Request
+                </button>
+              </div>
             </div>
-
-            <div class="mb-3">
-              <label class="form-label">Email <span style="color:red;">*</span></label>
-              <input type="email" name="email" class="form-control" placeholder="your.email@example.com" required>
-            </div>
-
-            <div class="mb-3">
-              <label class="form-label">Subject <span style="color:red;">*</span></label>
-              <input type="text" name="subject" class="form-control" placeholder="What is this about?" required>
-            </div>
-
-            <div class="mb-3">
-              <label class="form-label">Message <span style="color:red;">*</span></label>
-              <textarea name="message" class="form-control" rows="6" placeholder="Please describe your inquiry or concern..." required></textarea>
-              <small class="text-muted">Maximum 1000 characters</small>
-            </div>
-
-            <button type="submit" class="btn" style="background:#0d3b8e;color:#fff;padding:10px 30px;border-radius:6px;border:none;cursor:pointer;">
-              <i class="bi bi-send me-2"></i>Send Message
-            </button>
-
-            <small class="d-block mt-3" style="color:#6c757d;">
-              <i class="bi bi-info-circle me-1"></i>For urgent matters, please call our helpline: <strong>1930</strong>
-            </small>
           </form>
         </div>
-
-        <!-- FAQ Section -->
-        <div style="margin-top:30px;background:#f8f9fa;border-radius:12px;padding:30px;">
-          <h6 class="fw-bold mb-3" style="color:#0d3b8e;">Frequently Asked Questions</h6>
+      </div>
+      
+      <div class="col-lg-5">
+        <h4 class="fw-bold mb-4">Common Inquiries</h4>
+        <div class="accordion faq-accordion" id="faqAccordion">
+          <div class="accordion-item">
+            <h2 class="accordion-header">
+              <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#f1">
+                How do I track my existing case?
+              </button>
+            </h2>
+            <div id="f1" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
+              <div class="accordion-body text-muted small">
+                Use your 10-digit Case ID on our <a href="{{ url_for('track') }}">Tracking Portal</a> for real-time status updates.
+              </div>
+            </div>
+          </div>
           
-          <div class="mb-3">
-            <div style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:12px;background:#fff;border-radius:6px;border-left:4px solid #0d3b8e;">
-              <strong style="font-size:14px;">How long does it take to file a complaint?</strong>
-              <i class="bi bi-chevron-down"></i>
-            </div>
-            <div style="padding:12px;font-size:13px;color:#6c757d;display:none;">
-              It takes less than 2 minutes to file a complaint. Just describe your incident, and our AI will instantly classify it.
-            </div>
-          </div>
-
-          <div class="mb-3">
-            <div style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:12px;background:#fff;border-radius:6px;border-left:4px solid #0d3b8e;">
-              <strong style="font-size:14px;">Is my information secure?</strong>
-              <i class="bi bi-chevron-down"></i>
-            </div>
-            <div style="padding:12px;font-size:13px;color:#6c757d;display:none;">
-              Yes, all data is encrypted with military-grade security. Your privacy is our priority.
+          <div class="accordion-item">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#f2">
+                What evidence should I provide?
+              </button>
+            </h2>
+            <div id="f2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+              <div class="accordion-body text-muted small">
+                Screenshots of chats, bank transaction IDs, email headers, and URLs are critical for our investigation.
+              </div>
             </div>
           </div>
-
-          <div>
-            <div style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:12px;background:#fff;border-radius:6px;border-left:4px solid #0d3b8e;">
-              <strong style="font-size:14px;">Can I track my complaint status?</strong>
-              <i class="bi bi-chevron-down"></i>
-            </div>
-            <div style="padding:12px;font-size:13px;color:#6c757d;display:none;">
-              Yes, you can track your case 24/7 using your Case ID. You'll also receive email updates.
+          
+          <div class="accordion-item">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#f3">
+                Is my report anonymous?
+              </button>
+            </h2>
+            <div id="f3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+              <div class="accordion-body text-muted small">
+                Reports are treated with strict confidentiality. Identity is only disclosed to authorized law enforcement officers.
+              </div>
             </div>
           </div>
+        </div>
+        
+        <div class="mt-5 p-4 rounded-4" style="background: #eff6ff; border: 1px dashed #3b82f6;">
+          <h6 class="fw-bold text-primary mb-2"><i class="bi bi-info-circle-fill me-2"></i>Urgent Notice</h6>
+          <p class="small text-muted mb-0">For active financial fraud (bank account/UPI theft), please call <strong>1930</strong> immediately to freeze the fraudulent transaction within the golden hour.</p>
         </div>
       </div>
     </div>
   </div>
 </section>
-
 {% endblock %}
+

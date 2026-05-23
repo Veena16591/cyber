@@ -1,114 +1,168 @@
 {% extends 'base.html' %}
-{% block title %}About Us{% endblock %}
+{% block title %}Cyber Intelligence | CyberShield{% endblock %}
+
+{% block extra_style %}
+<style>
+  .intel-header {
+    background: linear-gradient(135deg, #060b1a 0%, #0a1628 100%);
+    color: white;
+    padding: 80px 0 120px;
+    position: relative;
+    overflow: hidden;
+  }
+  .intel-header::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: url('https://www.transparenttextures.com/patterns/carbon-fibre.png');
+    opacity: 0.1;
+  }
+  .threat-card {
+    background: white;
+    border-radius: 16px;
+    padding: 30px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+    border: 1px solid #f1f5f9;
+    transition: transform 0.3s ease;
+  }
+  .threat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+  }
+  .stat-badge {
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(10px);
+    border-radius: 12px;
+    padding: 20px;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .threat-landscape {
+    background: #f8fafc;
+    padding: 80px 0;
+  }
+  .section-tag {
+    font-size: 0.75rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #3b82f6;
+    display: block;
+    margin-bottom: 12px;
+  }
+</style>
+{% endblock %}
+
 {% block content %}
-
-<!-- Page Header -->
-<div class="page-header">
-  <div class="container">
-    <h2><i class="bi bi-info-circle me-2"></i>About CyberShield</h2>
-    <p>Fighting Cyber Crime Together — Your Digital Safety Partner</p>
-  </div>
-</div>
-
-<!-- Mission Section -->
-<section class="py-5">
-  <div class="container">
-    <div class="row g-4 align-items-center">
-      <div class="col-md-6">
-        <div style="background:linear-gradient(135deg,#0d3b8e,#1a5fb4);border-radius:12px;padding:40px;color:#fff;text-align:center;">
-          <i class="bi bi-shield-check" style="font-size:64px;opacity:.9;"></i>
-          <h4 class="mt-3 fw-bold">Our Mission</h4>
-          <p style="opacity:.9;margin-top:12px;">To provide a secure, AI-powered platform for citizens to report cyber crimes and receive prompt assistance from law enforcement authorities.</p>
+<div class="intel-header">
+  <div class="container text-center position-relative">
+    <span class="section-tag text-white-50">Operational Intelligence</span>
+    <h1 class="display-4 fw-bold mb-4">Cyber Threat Landscape</h1>
+    <p class="lead text-white-50 mx-auto mb-5" style="max-width: 700px;">
+      Real-time intelligence and AI-driven analysis of the national cyber threat environment.
+    </p>
+    
+    <div class="row g-4 justify-content-center">
+      <div class="col-6 col-md-3">
+        <div class="stat-badge">
+          <div class="h2 fw-bold mb-0">{{ stats.total }}</div>
+          <div class="small opacity-75">Incidents Reported</div>
         </div>
       </div>
-      <div class="col-md-6">
-        <h3 class="fw-bold mb-3" style="color:#0d3b8e;">Why CyberShield?</h3>
-        <div class="mb-3">
-          <span style="display:inline-block;background:#0d3b8e;color:#fff;border-radius:50%;width:32px;height:32px;line-height:32px;text-align:center;font-weight:bold;margin-right:12px;">1</span>
-          <strong>AI-Powered Classification</strong>
-          <p class="text-muted" style="margin-left:44px;margin-bottom:12px;">Our machine learning models instantly classify complaints with 93%+ accuracy, ensuring proper routing.</p>
+      <div class="col-6 col-md-3">
+        <div class="stat-badge">
+          <div class="h2 fw-bold mb-0">93.4%</div>
+          <div class="small opacity-75">Detection Accuracy</div>
         </div>
-        <div class="mb-3">
-          <span style="display:inline-block;background:#0d3b8e;color:#fff;border-radius:50%;width:32px;height:32px;line-height:32px;text-align:center;font-weight:bold;margin-right:12px;">2</span>
-          <strong>100% Secure & Confidential</strong>
-          <p class="text-muted" style="margin-left:44px;margin-bottom:12px;">Military-grade encryption protects all your personal data and complaint details.</p>
-        </div>
-        <div class="mb-3">
-          <span style="display:inline-block;background:#0d3b8e;color:#fff;border-radius:50%;width:32px;height:32px;line-height:32px;text-align:center;font-weight:bold;margin-right:12px;">3</span>
-          <strong>24/7 Real-Time Tracking</strong>
-          <p class="text-muted" style="margin-left:44px;margin-bottom:12px;">Track your complaint status anytime, anywhere with instant email notifications.</p>
-        </div>
-        <div>
-          <span style="display:inline-block;background:#0d3b8e;color:#fff;border-radius:50%;width:32px;height:32px;line-height:32px;text-align:center;font-weight:bold;margin-right:12px;">4</span>
-          <strong>Expert Cyber Cell</strong>
-          <p class="text-muted" style="margin-left:44px;margin-bottom:12px;">Dedicated team of cybersecurity experts investigating and resolving cases.</p>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-badge">
+          <div class="h2 fw-bold mb-0">{{ stats.resolved }}</div>
+          <div class="small opacity-75">Cases Resolved</div>
         </div>
       </div>
     </div>
   </div>
-</section>
+</div>
 
-<!-- Crime Types We Handle -->
-<section class="py-5" style="background:#f8f9fa;">
+<div class="threat-landscape">
   <div class="container">
-    <h3 class="fw-bold text-center mb-4" style="color:#0d3b8e;">Cyber Crime Types We Handle</h3>
-    <div class="row g-3">
-      {% set crimes = [
-        ('📧 Phishing', 'Fake emails, SMS, links stealing credentials'),
-        ('💰 Financial Fraud', 'UPI fraud, bank scams, investment schemes'),
-        ('🐛 Hacking', 'Unauthorized access, malware, ransomware'),
-        ('😠 Cyberstalking', 'Online threats, harassment, morphed photos'),
-        ('🛒 Shopping Fraud', 'Fake sellers, non-delivery, counterfeits'),
-        ('💳 Crypto Fraud', 'Fake crypto schemes, wallet hacking, NFT scams'),
-        ('👤 Identity Theft', 'Aadhar/PAN misuse, document fraud'),
-        ('👥 Social Media Fraud', 'Fake profiles, account hacking, impersonation'),
+    <div class="text-center mb-5">
+      <span class="section-tag">Vector Analysis</span>
+      <h2 class="fw-bold">Active Threat Vectors</h2>
+    </div>
+    
+    <div class="row g-4">
+      {% set vectors = [
+        ('bi-envelope-exclamation', 'Phishing & Smishing', 'Social engineering attacks targeting credential theft and personal data.'),
+        ('bi-bank', 'Financial Exfiltration', 'Fraudulent UPI transactions and unauthorized banking access patterns.'),
+        ('bi-bug', 'Malware & Hacking', 'Ransomware deployment and unauthorized intrusion into private networks.'),
+        ('bi-person-x', 'Identity Exploitation', 'Impersonation and misuse of official government identification documents.')
       ] %}
-      {% for title, desc in crimes %}
+      
+      {% for icon, title, desc in vectors %}
       <div class="col-md-6 col-lg-3">
-        <div class="card h-100 text-center p-3" style="border-left:4px solid #0d3b8e;">
-          <div style="font-size:28px;margin-bottom:12px;">{{ title.split()[0] }}</div>
-          <div class="fw-semibold" style="font-size:14px;">{{ title.split(' ', 1)[1] }}</div>
-          <p class="text-muted mt-2" style="font-size:12px;margin-bottom:0;">{{ desc }}</p>
+        <div class="threat-card h-100">
+          <div class="btn btn-primary btn-sm rounded-circle mb-4 p-0 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+            <i class="bi {{ icon }} fs-4"></i>
+          </div>
+          <h5 class="fw-bold">{{ title }}</h5>
+          <p class="text-muted small mb-0">{{ desc }}</p>
         </div>
       </div>
       {% endfor %}
     </div>
   </div>
-</section>
+</div>
 
-<!-- Contact CTA -->
-<section class="py-5">
-  <div class="container text-center">
-    <h3 class="fw-bold mb-3" style="color:#0d3b8e;">Have Questions? Get in Touch</h3>
-    <p class="text-muted mb-4">Our team is ready to help you understand cyber crime risks and get support.</p>
-    <a href="{{ url_for('contact') }}" class="btn" style="background:#0d3b8e;color:#fff;padding:10px 30px;border-radius:6px;text-decoration:none;">
-      <i class="bi bi-telephone me-2"></i>Contact Us
-    </a>
-  </div>
-</section>
-
-<!-- Statistics -->
-<section class="py-5" style="background:linear-gradient(135deg,#0d3b8e,#1a5fb4);color:#fff;">
+<section class="py-5 bg-white">
   <div class="container">
-    <div class="row text-center g-4">
-      <div class="col-md-3">
-        <div style="font-size:2.5rem;font-weight:700;">12,480+</div>
-        <div style="opacity:.9;margin-top:8px;">Complaints Received</div>
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <span class="section-tag">Our Methodology</span>
+        <h2 class="fw-bold mb-4">AI-Driven Response Protocol</h2>
+        <p class="text-muted mb-4">
+          CyberShield utilizes advanced neural networks to classify and prioritize incoming reports within milliseconds. Our platform bridges the gap between citizens and the National Cyber Crime Cell.
+        </p>
+        
+        <div class="d-flex gap-4 mb-4">
+          <div class="text-primary"><i class="bi bi-shield-shaded fs-1"></i></div>
+          <div>
+            <h6 class="fw-bold mb-1">Encrypted Pipelines</h6>
+            <p class="small text-muted mb-0">All data is transmitted via military-grade SSL/TLS layers with zero-knowledge storage protocols.</p>
+          </div>
+        </div>
+        
+        <div class="d-flex gap-4">
+          <div class="text-success"><i class="bi bi-cpu fs-1"></i></div>
+          <div>
+            <h6 class="fw-bold mb-1">Automated Triage</h6>
+            <p class="small text-muted mb-0">Automated routing to specialized units based on the unique signature of the reported incident.</p>
+          </div>
+        </div>
       </div>
-      <div class="col-md-3">
-        <div style="font-size:2.5rem;font-weight:700;">8,934</div>
-        <div style="opacity:.9;margin-top:8px;">Cases Resolved</div>
-      </div>
-      <div class="col-md-3">
-        <div style="font-size:2.5rem;font-weight:700;">93.4%</div>
-        <div style="opacity:.9;margin-top:8px;">AI Accuracy</div>
-      </div>
-      <div class="col-md-3">
-        <div style="font-size:2.5rem;font-weight:700;">2.4 days</div>
-        <div style="opacity:.9;margin-top:8px;">Avg Response Time</div>
+      <div class="col-lg-6">
+        <div class="p-5 rounded-4" style="background: #0a1628; border: 1px solid rgba(255,255,255,0.1);">
+          <h5 class="text-white fw-bold mb-4"><i class="bi bi-lightning-charge-fill text-warning me-2"></i>Live Capability</h5>
+          <ul class="list-unstyled text-white-50">
+            <li class="mb-3 d-flex gap-2"><i class="bi bi-check2-circle text-success"></i> Instant Case ID Generation</li>
+            <li class="mb-3 d-flex gap-2"><i class="bi bi-check2-circle text-success"></i> Real-time Evidence Integrity Check</li>
+            <li class="mb-3 d-flex gap-2"><i class="bi bi-check2-circle text-success"></i> Cross-jurisdictional Coordination</li>
+            <li class="d-flex gap-2"><i class="bi bi-check2-circle text-success"></i> Automated Investigator Assignment</li>
+          </ul>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
+<div class="py-5" style="background: #3b82f6;">
+  <div class="container text-center text-white">
+    <h3 class="fw-bold mb-3">Ready to Report an Incident?</h3>
+    <p class="mb-4 opacity-75">Our agents are standing by to assist you in securing your digital assets.</p>
+    <a href="{{ url_for('file_complaint') }}" class="btn btn-light btn-lg px-5 fw-bold text-primary rounded-pill shadow-lg">
+      Lodge Formal Complaint
+    </a>
+  </div>
+</div>
 {% endblock %}
+

@@ -1,11 +1,50 @@
-{% extends 'base.html' %}
-{% block title %}Case {{ complaint.case_id }}{% endblock %}
-{% block extra_css %}
-<style>body{padding-left:230px;} @media(max-width:768px){body{padding-left:0;}.admin-sidebar{display:none;}}</style>
+{% extends "base.html" %}
+{% block title %}Case {{ complaint.case_id }} — Admin{% endblock %}
+
+{% set crime_colors = {
+  'Phishing': 'warning',
+  'Financial Fraud': 'danger',
+  'Hacking': 'dark',
+  'Cyberstalking': 'info',
+  'Online Shopping Fraud': 'primary',
+  'Social Media Fraud': 'secondary',
+  'Identity Theft': 'danger',
+  'Cryptocurrency Fraud': 'success'
+} %}
+
+{% block extra_style %}
+<style>
+  body { padding-left: 220px; }
+  @media(max-width:768px){ body{padding-left:0;} .admin-sidebar{display:none;} }
+
+  .detail-label { font-size:.78rem; font-weight:600; text-transform:uppercase; letter-spacing:.05em; color:#6c757d; margin-bottom:.3rem; }
+  .detail-value { font-size:.95rem; color:#212529; }
+
+  .evidence-box {
+    background: #f8f9fa;
+    border: 1px dashed #ced4da;
+    border-radius: 10px;
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .evidence-icon {
+    width:44px; height:44px; border-radius:8px;
+    background:#e3f2fd; border:1px solid #90caf9;
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.3rem; flex-shrink:0;
+  }
+  .evidence-info { flex:1; min-width:0; }
+  .evidence-info .name { font-size:.9rem; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-family:monospace; }
+  .evidence-info .sub  { font-size:.78rem; color:#6c757d; margin-top:.2rem; }
+  .evidence-actions { display:flex; gap:.5rem; flex-shrink:0; }
+</style>
 {% endblock %}
+
 {% block content %}
 
-<!-- Sidebar -->
+<!-- Admin Sidebar -->
 <div class="admin-sidebar">
   <div class="px-3 pb-3 mb-2" style="border-bottom:1px solid rgba(255,255,255,.1);">
     <div style="font-size:13px;font-weight:600;color:#fff;">Admin Panel</div>
@@ -13,139 +52,183 @@
   </div>
   <div class="sidebar-section">Main</div>
   <a href="{{ url_for('admin_dashboard') }}" class="nav-link"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a>
-  <a href="{{ url_for('admin_cases') }}" class="nav-link active"><i class="bi bi-folder me-2"></i>All Cases</a>
+  <a href="{{ url_for('admin_dashboard') }}" class="nav-link active"><i class="bi bi-folder me-2"></i>All Cases</a>
+  <a href="{{ url_for('admin_criminals') }}" class="nav-link"><i class="bi bi-people me-2"></i>Criminals</a>
+  <a href="{{ url_for('admin_reports') }}" class="nav-link"><i class="bi bi-bar-chart me-2"></i>Reports</a>
   <div class="sidebar-section">System</div>
-  <a href="{{ url_for('home') }}" class="nav-link"><i class="bi bi-house me-2"></i>View Portal</a>
-  <a href="{{ url_for('logout') }}" class="nav-link"><i class="bi bi-box-arrow-right me-2"></i>Logout</a>
+  <a href="{{ url_for('index') }}" class="nav-link"><i class="bi bi-house me-2"></i>View Portal</a>
+  <a href="{{ url_for('admin_logout') }}" class="nav-link"><i class="bi bi-box-arrow-right me-2"></i>Logout</a>
 </div>
 
 <div class="page-header">
   <div class="container-fluid px-4">
-    <nav aria-label="breadcrumb">
-      <ol class="breadcrumb mb-1">
-        <li class="breadcrumb-item"><a href="{{ url_for('admin_cases') }}">All Cases</a></li>
-        <li class="breadcrumb-item active">{{ complaint.case_id }}</li>
-      </ol>
-    </nav>
-    <h2><i class="bi bi-file-text me-2"></i>Case {{ complaint.case_id }}</h2>
+    <div class="d-flex align-items-center gap-3">
+      <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-light btn-sm"><i class="bi bi-arrow-left me-1"></i>Back</a>
+      <div>
+        <h2 class="mb-0"><i class="bi bi-folder2-open me-2"></i>{{ complaint.case_id }}</h2>
+        <p>{{ complaint.crime_type or 'Case Details' }}</p>
+        <span class="badge bg-{{ crime_colors.get(complaint.crime_type, 'secondary') }}">
+          {{ complaint.crime_type or 'Not Classified' }}
+        </span>
+      </div>
+      {% set s = complaint.status %}
+      {% if s == 'Pending' %}<span class="badge badge-pending">Pending</span>
+      {% elif s == 'Under Review' %}<span class="badge badge-review">Under Review</span>
+      {% else %}<span class="badge badge-resolved">Resolved</span>{% endif %}
+    </div>
   </div>
 </div>
 
 <div class="container-fluid px-4 py-4">
   <div class="row g-4">
 
-    <!-- Left: Complaint details -->
-    <div class="col-md-8">
-      <div class="card p-4 mb-3">
-        <div class="d-flex justify-content-between align-items-start mb-3">
-          <div>
-            <div class="text-muted" style="font-size:12px;">Complainant</div>
-            <div class="fw-bold fs-5">{{ complaint.user_name }}</div>
-            <div style="font-size:13px;color:#6c757d;">{{ complaint.user_email }} &nbsp;|&nbsp; {{ complaint.user_phone or 'No phone' }}</div>
-          </div>
-          <span class="badge badge-{{ complaint.status|lower|replace(' ','') }} px-3 py-2" style="font-size:13px;">{{ complaint.status }}</span>
-        </div>
+    <!-- Left Column -->
+    <div class="col-lg-8">
 
-        <div class="row g-3 mb-3">
-          <div class="col-6 col-md-3">
-            <div class="text-muted" style="font-size:11px;">Incident Date</div>
-            <div class="fw-semibold" style="font-size:14px;">{{ complaint.incident_date or '—' }}</div>
+      <!-- Complainant Info -->
+      <div class="card mb-4">
+        <div class="card-header"><i class="bi bi-person me-2"></i>Complainant Details</div>
+        <div class="card-body">
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <div class="detail-label">Full Name</div>
+              <div class="detail-value">{{ complaint.complainant.name if complaint.complainant else 'N/A' }}</div>
+            </div>
+            <div class="col-md-6">
+              <div class="detail-label">Email Address</div>
+              <div class="detail-value">{{ complaint.complainant.email if complaint.complainant else 'N/A' }}</div>
+            </div>
           </div>
-          <div class="col-6 col-md-3">
-            <div class="text-muted" style="font-size:11px;">Filed On</div>
-            <div class="fw-semibold" style="font-size:14px;">{{ complaint.filed_date.strftime('%d %b %Y') if complaint.filed_date else '—' }}</div>
-          </div>
-          <div class="col-6 col-md-3">
-            <div class="text-muted" style="font-size:11px;">Priority</div>
-            <span class="badge badge-{{ complaint.priority|lower }}">{{ complaint.priority }}</span>
-          </div>
-          <div class="col-6 col-md-3">
-            <div class="text-muted" style="font-size:11px;">Sentiment</div>
-            <div style="font-size:14px;">{{ complaint.sentiment or '—' }}</div>
-          </div>
+          <div class="detail-label">Description</div>
+          <div class="detail-value" style="white-space:pre-wrap;line-height:1.7;background:#f8f9fa;border-radius:8px;padding:1rem;font-size:.9rem;">{{ complaint.description or 'No description provided' }}</div>
         </div>
-
-        <div class="mb-3">
-          <div class="text-muted mb-1" style="font-size:12px;">Complaint Description</div>
-          <div class="p-3" style="background:#f8f9fa;border-radius:8px;font-size:14px;line-height:1.7;">{{ complaint.description }}</div>
-        </div>
-
-        {% if complaint.evidence_url %}
-        <div>
-          <div class="text-muted mb-1" style="font-size:12px;">Evidence URL</div>
-          <a href="{{ complaint.evidence_url }}" target="_blank" style="font-size:13px;">
-            <i class="bi bi-link-45deg me-1"></i>{{ complaint.evidence_url }}
-          </a>
-        </div>
-        {% endif %}
       </div>
 
-      <!-- AI Analysis -->
-      <div class="card p-4 mb-3">
-        <h6 class="fw-bold mb-3"><i class="bi bi-cpu me-2" style="color:#0d3b8e;"></i>AI Analysis</h6>
-        <div class="row g-3">
-          <div class="col-md-6">
-            <div class="text-muted" style="font-size:12px;">Crime Type Detected</div>
-            <div class="fw-bold" style="font-size:15px;color:#0d3b8e;">{{ complaint.crime_type or '—' }}</div>
+      <!-- Evidence -->
+      <div class="card mb-4">
+        <div class="card-header"><i class="bi bi-paperclip me-2"></i>Evidence / Attachments</div>
+        <div class="card-body">
+          {% if complaint.evidence_filename %}
+            {% set evidence_url = url_for('serve_evidence', filename=complaint.evidence_filename) %}
+            {% set fname = complaint.evidence_filename %}
+          {% elif complaint.evidence_url %}
+            {% set fname = complaint.evidence_url.split('/')[-1] %}
+            {% if complaint.evidence_url.startswith('http') or complaint.evidence_url.startswith('/') %}
+              {% set evidence_url = complaint.evidence_url %}
+            {% else %}
+              {% set evidence_url = url_for('serve_evidence', filename=complaint.evidence_url) %}
+            {% endif %}
+          {% else %}
+            {% set evidence_url = None %}
+            {% set fname = None %}
+          {% endif %}
+
+          {% if evidence_url %}
+            {% set ext = fname.rsplit('.', 1)[-1].lower() if fname and '.' in fname else '' %}
+            {% set is_pdf = ext == 'pdf' %}
+            {% set is_image = ext in ['png','jpg','jpeg','gif','webp'] %}
+
+            <div class="evidence-box">
+              <div class="evidence-icon">
+                {% if is_pdf %}📄{% elif is_image %}🖼{% else %}📎{% endif %}
+              </div>
+              <div class="evidence-info">
+                <div class="name">{{ fname }}</div>
+                <div class="sub">
+                  {% if is_pdf %}PDF Document{% elif is_image %}Image File{% else %}Document{% endif %}
+                  &nbsp;·&nbsp;Click to view or download
+                </div>
+              </div>
+              <div class="evidence-actions">
+                {% if is_pdf or is_image %}
+                  <button class="btn btn-primary btn-sm" onclick="toggleInlineView('{{ evidence_url }}', '{{ ext }}')">
+                    <i class="bi bi-eye me-1"></i>View
+                  </button>
+                {% else %}
+                  <a class="btn btn-primary btn-sm" href="{{ evidence_url }}" target="_blank"><i class="bi bi-eye me-1"></i>View</a>
+                {% endif %}
+                <a class="btn btn-outline-secondary btn-sm" href="{{ evidence_url }}" download="{{ fname }}">
+                  <i class="bi bi-download me-1"></i>Download
+                </a>
+              </div>
+            </div>
+            <div id="inline-viewer" style="margin-top:1rem;display:none;"></div>
+          {% else %}
+            <p class="text-muted mb-0"><i class="bi bi-x-circle me-1"></i>No evidence file was attached to this complaint.</p>
+          {% endif %}
+        </div>
+      </div>
+
+    </div><!-- /col-lg-8 -->
+
+    <!-- Right Column: Update Form -->
+    <div class="col-lg-4">
+      <div class="card">
+        <div class="card-header"><i class="bi bi-pencil me-2"></i>Update Case</div>
+        <div class="card-body">
+          <form action="{{ url_for('admin_update_complaint', case_id=complaint.case_id) }}" method="POST">
+            <div class="mb-3">
+              <label class="form-label">Status</label>
+              <select name="status" class="form-select">
+                <option {% if complaint.status == 'Pending' %}selected{% endif %}>Pending</option>
+                <option {% if complaint.status == 'Under Review' %}selected{% endif %}>Under Review</option>
+                <option {% if complaint.status == 'Resolved' %}selected{% endif %}>Resolved</option>
+                <option {% if complaint.status == 'Open' %}selected{% endif %}>Open</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Priority</label>
+              <select name="priority" class="form-select">
+                <option {% if complaint.priority == 'Low' %}selected{% endif %}>Low</option>
+                <option {% if complaint.priority == 'Medium' %}selected{% endif %}>Medium</option>
+                <option {% if complaint.priority == 'High' %}selected{% endif %}>High</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Admin Notes</label>
+              <textarea name="admin_notes" class="form-control" rows="5"
+                placeholder="Add internal notes about this case...">{{ complaint.admin_notes or '' }}</textarea>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">
+              <i class="bi bi-save me-2"></i>Save Changes
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Meta info -->
+      <div class="card mt-3">
+        <div class="card-header"><i class="bi bi-info-circle me-2"></i>Case Info</div>
+        <div class="card-body">
+          <div class="mb-2">
+            <div class="detail-label">Submitted</div>
+            <div class="detail-value" style="font-size:.88rem;">
+              {{ complaint.filed_date.strftime('%d %b, %Y %H:%M') if complaint.filed_date else 'N/A' }}
+            </div>
           </div>
-          <div class="col-md-6">
-            <div class="text-muted" style="font-size:12px;">Confidence Score</div>
-            <div class="d-flex align-items-center gap-2 mt-1">
-              <div class="progress flex-grow-1" style="height:10px;"><div class="progress-bar bg-primary" style="width:{{ complaint.ai_confidence or 0 }}%;"></div></div>
-              <span class="fw-bold">{{ complaint.ai_confidence or 0 }}%</span>
+          <div class="mb-2">
+            <div class="detail-label">Last Updated</div>
+            <div class="detail-value" style="font-size:.88rem;">
+              {{ complaint.updated_at.strftime('%d %b, %Y %H:%M') if complaint.updated_at else 'N/A' }}
             </div>
           </div>
         </div>
-      </div>
-
-      <!-- Similar cases -->
-      {% if similar %}
-      <div class="card p-4">
-        <h6 class="fw-bold mb-3"><i class="bi bi-diagram-3 me-2" style="color:#0d3b8e;"></i>Similar Cases (AI Matched)</h6>
-        <table class="table table-sm mb-0">
-          <thead><tr><th>Case ID</th><th>Type</th><th>Status</th><th>Priority</th></tr></thead>
-          <tbody>
-            {% for s in similar %}
-            <tr>
-              <td><a href="{{ url_for('admin_case_detail', case_id=s.case_id) }}" class="case-id-badge text-decoration-none">{{ s.case_id }}</a></td>
-              <td style="font-size:12px;">{{ s.crime_type }}</td>
-              <td><span class="badge badge-{{ s.status|lower|replace(' ','') }}">{{ s.status }}</span></td>
-              <td><span class="badge badge-{{ s.priority|lower }}">{{ s.priority }}</span></td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-      {% endif %}
-    </div>
-
-    <!-- Right: Actions -->
-    <div class="col-md-4">
-      <div class="card p-4">
-        <h6 class="fw-bold mb-3"><i class="bi bi-sliders me-2"></i>Update Case</h6>
-        <form method="POST">
-          <div class="mb-3">
-            <label class="form-label">Change Status</label>
-            <select name="status" class="form-select">
-              {% for s in ['Open','In Review','Resolved','Rejected'] %}
-              <option {% if complaint.status == s %}selected{% endif %}>{{ s }}</option>
-              {% endfor %}
-            </select>
-          </div>
-          <div class="mb-3">
-            <label class="form-label">Officer Notes</label>
-            <textarea name="notes" class="form-control" rows="5" placeholder="Add investigation notes, action taken...">{{ complaint.admin_notes or '' }}</textarea>
-          </div>
-          <button type="submit" class="btn btn-primary w-100 fw-semibold">
-            <i class="bi bi-save me-2"></i>Update & Notify Citizen
-          </button>
-          <small class="text-muted mt-2 d-block" style="font-size:11px;">
-            <i class="bi bi-envelope me-1"></i>An email will be sent to the complainant automatically.
-          </small>
-        </form>
       </div>
     </div>
 
   </div>
 </div>
+
+<script>
+  function toggleInlineView(url, ext) {
+    const viewer = document.getElementById('inline-viewer');
+    if (viewer.style.display === 'block') { viewer.style.display='none'; viewer.innerHTML=''; return; }
+    viewer.style.display = 'block';
+    if (ext === 'pdf') {
+      viewer.innerHTML = `<iframe src="${url}" style="width:100%;height:600px;border:1px solid #dee2e6;border-radius:8px;background:#fff;"></iframe>`;
+    } else {
+      viewer.innerHTML = `<img src="${url}" style="max-width:100%;border-radius:8px;border:1px solid #dee2e6;" alt="Evidence"/>`;
+    }
+  }
+</script>
 {% endblock %}

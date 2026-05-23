@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Submit Complaint{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <h2><i class="bi bi-plus-circle me-2"></i>Submit a Complaint</h2>
+    <p>Fill in all fields. You'll receive a Case ID to track your complaint.</p>
+  </div>
+</div>
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card p-4">
+        <form method="POST" enctype="multipart/form-data">
+          <div class="mb-3">
+            <label class="form-label">Full Name *</label>
+            <input type="text" name="name" class="form-control" required placeholder="Your full name"/>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Email Address *</label>
+            <input type="email" name="email" class="form-control" required placeholder="you@example.com"/>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Subject *</label>
+            <input type="text" name="subject" class="form-control" required placeholder="Brief description of your complaint"/>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Description *</label>
+            <textarea name="description" class="form-control" rows="5" required placeholder="Describe your complaint in detail..."></textarea>
+          </div>
+          <div class="mb-4">
+            <label class="form-label">Evidence (optional)</label>
+            <input type="file" name="evidence" class="form-control" accept=".pdf,.png,.jpg,.jpeg,.gif,.doc,.docx"/>
+            <div class="form-text">Accepted: PDF, images (PNG/JPG/GIF), Word documents</div>
+          </div>
+          <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+            <i class="bi bi-send me-2"></i>Submit Complaint
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

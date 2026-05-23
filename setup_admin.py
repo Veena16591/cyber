@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-from app import db, Admin, User, app, hash_password
+from app import db, Admin, User, app
 
 with app.app_context():
     # Remove old admin if exists
@@ -10,8 +10,8 @@ with app.app_context():
         print("✓ Deleted old admin account")
     
     # Create new admin with expected credentials
-    admin_pwd = hash_password('Admin@123')
-    admin = Admin(name='Administrator', email='admin@cybercrime.gov', password=admin_pwd)
+    admin = Admin(name='Administrator', email='admin@cybercrime.gov')
+    admin.set_password('Admin@123')
     db.session.add(admin)
     db.session.commit()
     print("✓ Created admin account:")
@@ -20,6 +20,5 @@ with app.app_context():
     
     # Verify
     test_admin = Admin.query.filter_by(email='admin@cybercrime.gov').first()
-    if test_admin:
-        test_hash = hash_password('Admin@123')
-        print(f"\n✓ Verification: {test_admin.password == test_hash}")
+    if test_admin and test_admin.check_password('Admin@123'):
+        print(f"\n✓ Verification successful - Admin account is properly set up")

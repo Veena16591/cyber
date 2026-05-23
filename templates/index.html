@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Cyber Crime Reporting Portal{% endblock %}
+{% block content %}
+
+<!-- Hero -->
+<section style="background:linear-gradient(135deg,#0d3b8e 0%,#1565c0 60%,#1976d2 100%);color:#fff;padding:60px 0;position:relative;overflow:hidden;">
+  <div class="container text-center" style="position:relative;z-index:1;">
+    <i class="bi bi-shield-shaded" style="font-size:60px;opacity:.9;"></i>
+    <h1 class="fw-bold mt-2 mb-3" style="font-size:2.2rem;">National Cyber Crime Reporting Portal</h1>
+    <p class="mb-4" style="font-size:1rem;opacity:.9;max-width:520px;margin:0 auto 1.5rem;">
+      Report cyber crimes securely. Our AI system instantly classifies your complaint and connects you with the right authorities.
+    </p>
+    <div class="d-flex justify-content-center gap-3 flex-wrap">
+      <a href="{{ '/register' }}" class="btn btn-light fw-semibold px-4 py-2" style="color:#0d3b8e;">
+        <i class="bi bi-plus-circle me-2"></i>File a Complaint
+      </a>
+      <a href="{{ '/track' }}" class="btn btn-outline-light px-4 py-2">
+        <i class="bi bi-search me-2"></i>Track My Complaint
+      </a>
+    </div>
+    <div class="mt-4 d-flex justify-content-center gap-4 flex-wrap" style="font-size:13px;opacity:.8;">
+      <span><i class="bi bi-cpu me-1"></i>AI-Powered Classification</span>
+      <span><i class="bi bi-lock me-1"></i>100% Secure &amp; Confidential</span>
+      <span><i class="bi bi-lightning me-1"></i>Instant Case ID</span>
+    </div>
+  </div>
+</section>
+
+<!-- Quick Actions -->
+<div class="container py-5">
+  <div class="row g-4 justify-content-center">
+    <div class="col-md-4">
+      <div class="card h-100 text-center p-4">
+        <i class="bi bi-plus-circle-fill" style="font-size:2.5rem;color:#0d3b8e;"></i>
+        <h5 class="fw-bold mt-3">File a Complaint</h5>
+        <p class="text-muted" style="font-size:.9rem;">Report a cyber crime with our guided form. AI will classify your case instantly.</p>
+        <a href="{{ '/submit' }}" class="btn btn-primary mt-auto">Get Started</a>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card h-100 text-center p-4">
+        <i class="bi bi-search" style="font-size:2.5rem;color:#1565c0;"></i>
+        <h5 class="fw-bold mt-3">Track Your Case</h5>
+        <p class="text-muted" style="font-size:.9rem;">Already filed a complaint? Use your Case ID to check the status anytime.</p>
+        <a href="{{ '/track' }}" class="btn btn-outline-primary mt-auto">Track Now</a>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card h-100 text-center p-4">
+        <i class="bi bi-person-plus-fill" style="font-size:2.5rem;color:#198754;"></i>
+        <h5 class="fw-bold mt-3">Create Account</h5>
+        <p class="text-muted" style="font-size:.9rem;">Register to manage all your complaints in one place and get status updates.</p>
+        <a href="{{ '/register' }}" class="btn btn-outline-success mt-auto">Register Free</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
